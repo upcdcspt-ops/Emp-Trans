@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-28T10:44:04.317Z",
+  "exportedAt": "2026-12-10T03:57:50.480Z",
   "version": "2027.1",
   "EmployeeTransfers": [
     {
@@ -199,6 +199,28 @@
       "otherDetail": "",
       "transferBoardDecision": "",
       "id": 9
+    },
+    {
+      "indexNo": "-01",
+      "name": "ලක්මාල් ජයවීර",
+      "designation": "සංවර්ධන නිලධාරි III",
+      "idNumber": "895656235V",
+      "currentWorkPlace": "අභ්‍යන්තර විගණන දෙපාර්තමේන්තුව",
+      "address": "හිඳගොඩ, බදුල්ල",
+      "age": "37",
+      "maritalStatus": "විවාහක",
+      "prevWorkPlace1": "ඌව පළාත් ක්‍රීඩා අමාත්‍යාංශය",
+      "yearsInPrev1": "අවු:05",
+      "prevWorkPlace2": "අධ්‍යාපන සම්පත් මධ්‍යස්ථානය - හාලිඇල",
+      "yearsInPrev2": "අවු:06",
+      "prevWorkPlace3": "අභ්‍යන්තර විගණන දෙපාර්තමේන්තුව",
+      "yearsInPrev3": "අවු:05",
+      "reqWorkPlace1": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
+      "reqWorkPlace2": "නියෝජ්‍ය ප්‍රධාන ලේකම් (පිරිස් හා පුහුණු) කාර්යාලය",
+      "reqWorkPlace3": "නියෝජ්‍ය ප්‍රධාන ලේකම් (පාලන) කාර්යාලය",
+      "otherDetail": "",
+      "transferBoardDecision": "",
+      "id": 395
     }
   ],
   "Workplaces": [
