@@ -359,17 +359,35 @@
       border-color: #ef4444 !important;
     }
     html.dark .index-negative-badge {
-      background-color: rgba(220, 38, 38, 0.25) !important;
-      color: #f87171 !important;
+      background-color: rgba(220, 38, 38, 0.35) !important;
+      color: #fca5a5 !important;
       border-color: #ef4444 !important;
     }
-    .index-negative-card {
-      background-color: rgba(254, 242, 242, 0.92) !important;
-      border-color: #fca5a5 !important;
+    .index-negative-card,
+    .negative-index-box {
+      background-color: #fee2e2 !important;
+      border-color: #ef4444 !important;
     }
-    html.dark .index-negative-card {
-      background-color: rgba(127, 29, 29, 0.28) !important;
-      border-color: rgba(248, 113, 113, 0.45) !important;
+    html.dark .index-negative-card,
+    html.dark .negative-index-box {
+      background-color: rgba(153, 27, 27, 0.42) !important;
+      border-color: #f87171 !important;
+    }
+    tr.negative-index-row,
+    tr.negative-index-row td {
+      background-color: #fee2e2 !important;
+    }
+    tr.negative-index-row:hover,
+    tr.negative-index-row:hover td {
+      background-color: #fecaca !important;
+    }
+    html.dark tr.negative-index-row,
+    html.dark tr.negative-index-row td {
+      background-color: rgba(153, 27, 27, 0.38) !important;
+    }
+    html.dark tr.negative-index-row:hover,
+    html.dark tr.negative-index-row:hover td {
+      background-color: rgba(185, 28, 28, 0.5) !important;
     }
 
     .index-neutral-badge {
@@ -383,7 +401,7 @@
       border-color: #64748b !important;
     }
 
-    /* Transfer Board Decision Red Alert State when (Leaving + Assigned) >= Quota */
+    /* Transfer Board Decision Red Alert State (Exceeded) & Green State (Balanced / Same) */
     #transferBoardDecision.board-decision-quota-exceeded {
       background-color: #fee2e2 !important;
       border-color: #ef4444 !important;
@@ -399,6 +417,23 @@
       border-color: #f87171 !important;
       color: #fecaca !important;
       box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.3) !important;
+    }
+
+    #transferBoardDecision.board-decision-balanced-green {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22) !important;
+    }
+    #transferBoardDecision.board-decision-balanced-green:focus {
+      border-color: #15803d !important;
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.32) !important;
+    }
+    html.dark #transferBoardDecision.board-decision-balanced-green {
+      background-color: rgba(21, 128, 61, 0.35) !important;
+      border-color: #4ade80 !important;
+      color: #bbf7d0 !important;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28) !important;
     }
 
     /* Toggle Switch Styling */
@@ -1031,17 +1066,33 @@
                   <span class="text-[10px] text-slate-400 font-bold block mt-1">Populated dynamically from Workplaces database table</span>
                 </div>
 
-                <!-- Right (In front of Textbox): Automatic Leaving + Assigned vs Requested Quota + Employee Index No & Designation -->
+                <!-- Right (In front of Textbox): Leaving vs Board Assigned (Related Designation) + Status + Employee Index No & Designation -->
                 <div class="md:col-span-7 flex flex-col justify-center">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <span class="text-[10px] font-black text-slate-600 uppercase tracking-wide flex items-center gap-1.5">
-                      <span>ආයතනයේ සංඛ්‍යාලේඛන හා නිලධාරී විස්තර (Staff Leaving + Assigned vs Requested)</span>
+                      <span>ආයතනයේ පිටවන හා අනුයුක්ත කළ නිලධාරී විස්තර (Leaving vs Board Assigned)</span>
                       <span id="boardDecisionDesigFilterBadge" class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 normal-case font-bold">සියල්ල (All)</span>
                     </span>
                   </div>
                   <div id="transferBoardDecisionStatsInfo" class="min-h-[42px] rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2 text-[11px] font-bold text-slate-600 flex flex-col gap-1.5">
-                    <span class="text-slate-400 italic text-[10px]">ආයතනයක් තෝරාගත් පසු පිටවන, ලබා දුන් හා ඉල්ලූ නිලධාරීන්ගේ අනු අංක හා තනතුරු මෙහි දිස්වේ (Select workplace to view staff check)</span>
+                    <span class="text-slate-400 italic text-[10px]">ආයතනයක් ඇතුළත් කළ පසු පිටවන හා ලබා දුන් නිලධාරීන්ගේ අනු අංක හා තනතුරු මෙහි දිස්වේ (Enter workplace to view staff status)</span>
                   </div>
+                </div>
+              </div>
+
+              <!-- Below relevant details: Assignment possibility for requested locations (Preferences 1-3) -->
+              <div id="requestedLocationsEligibilityPanel" class="mt-3 pt-3 border-t border-emerald-200/70 dark:border-slate-700/80">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="text-[11px] font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                    ඉල්ලුම් කළ සේවා ස්ථාන සඳහා අනුයුක්ත කිරීමේ හැකියාව (Assignment Possibility for Requested Locations)
+                  </span>
+                  <span id="eligibilityDesigBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    සියල්ල (All)
+                  </span>
+                </div>
+                <div id="requestedLocationsEligibilityList" class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                  <!-- Dynamically populated -->
                 </div>
               </div>
             </div>
@@ -2460,17 +2511,22 @@
           }
 
           const isSelected = candidateToSelect && candidateToSelect.id === emp.id;
+          const idxSign = getIndexSignStyles(emp.indexNo);
           const tr = document.createElement('tr');
           tr.id = `incoming-candidate-row-${emp.id}`;
           tr.className = `border-b border-slate-100 transition cursor-pointer ${
-            isSelected 
-              ? 'bg-teal-50/90 dark:bg-teal-950/40 border-l-4 border-l-teal-500 font-bold' 
-              : 'hover:bg-sky-50/70 dark:hover:bg-slate-800/60'
+            idxSign.isNegative
+              ? 'negative-index-row'
+              : isSelected
+                ? 'bg-teal-50/90 dark:bg-teal-950/40 border-l-4 border-l-teal-500 font-bold'
+                : 'hover:bg-sky-50/70 dark:hover:bg-slate-800/60'
           }`;
 
           tr.innerHTML = `
             <td class="p-3 text-center text-slate-400 font-bold">${index + 1}</td>
-            <td class="p-3 text-center font-mono font-black text-brand-600 bg-sky-50/40 rounded-lg">#${emp.indexNo}</td>
+            <td class="p-3 text-center font-mono font-black rounded-lg">
+              <span class="px-2 py-0.5 rounded-md border text-[11px] ${idxSign.badgeClass}">#${emp.indexNo}</span>
+            </td>
             <td class="p-3 text-slate-900 font-black">
               <div>${emp.name}</div>
               <div class="text-[10px] text-slate-400 font-semibold">${emp.designation}</div>
@@ -2581,7 +2637,8 @@
 
       const vacantWp = candidate.currentWorkPlace.trim();
       if (selectedInfoEl) {
-        selectedInfoEl.innerHTML = `<span class="font-mono text-teal-300 bg-teal-950/60 px-1.5 py-0.5 rounded border border-teal-500/40">#${candidate.indexNo}</span> ${candidate.name} <span class="text-teal-200/70 text-[10px]">(${candidate.currentWorkPlace})</span>`;
+        const candSign = getIndexSignStyles(candidate.indexNo);
+        selectedInfoEl.innerHTML = `<span class="font-mono px-1.5 py-0.5 rounded border ${candSign.badgeClass}">#${candidate.indexNo}</span> ${candidate.name} <span class="text-teal-200/70 text-[10px]">(${candidate.currentWorkPlace})</span>`;
       }
       if (vacantWpEl) {
         vacantWpEl.textContent = vacantWp;
@@ -2655,11 +2712,16 @@
             choiceBadgeClass = 'bg-amber-50 text-amber-800 border-amber-300';
           }
 
+          const idxSign = getIndexSignStyles(emp.indexNo);
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-teal-50/70 border-b border-slate-100 transition';
+          tr.className = idxSign.isNegative
+            ? 'negative-index-row border-b border-red-200 transition'
+            : 'hover:bg-teal-50/70 border-b border-slate-100 transition';
           tr.innerHTML = `
             <td class="p-3 text-center text-slate-400 font-bold">${index + 1}</td>
-            <td class="p-3 text-center font-mono font-black text-teal-600 bg-teal-50/40 rounded-lg">#${emp.indexNo}</td>
+            <td class="p-3 text-center font-mono font-black rounded-lg">
+              <span class="px-2 py-0.5 rounded-md border text-[11px] ${idxSign.badgeClass}">#${emp.indexNo}</span>
+            </td>
             <td class="p-3 text-slate-900 font-black">
               <div>${emp.name}</div>
               <div class="text-[10px] text-slate-400 font-semibold">${emp.designation}</div>
@@ -2768,11 +2830,16 @@
         `;
       } else {
         outgoingMatches.forEach((emp, index) => {
+          const idxSign = getIndexSignStyles(emp.indexNo);
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-rose-50/70 border-b border-slate-100 transition';
+          tr.className = idxSign.isNegative
+            ? 'negative-index-row border-b border-red-200 transition'
+            : 'hover:bg-rose-50/70 border-b border-slate-100 transition';
           tr.innerHTML = `
             <td class="p-3 text-center text-slate-400 font-bold">${index + 1}</td>
-            <td class="p-3 text-center font-mono font-black text-rose-600 bg-rose-50/40 rounded-lg">#${emp.indexNo}</td>
+            <td class="p-3 text-center font-mono font-black rounded-lg">
+              <span class="px-2 py-0.5 rounded-md border text-[11px] ${idxSign.badgeClass}">#${emp.indexNo}</span>
+            </td>
             <td class="p-3 text-slate-900 font-black">
               <div>${emp.name}</div>
               <div class="text-[10px] text-slate-400 font-semibold">${emp.designation}</div>
@@ -2810,31 +2877,44 @@ window.loadIncomingEmployeeById = async function(id) {
     // Helper: Classify employee index number sign (positive = green, negative = red, zero/non-numeric = neutral)
     function getIndexSignStyles(rawIndexNo) {
       const str = String(rawIndexNo ?? '').trim();
-      const compact = str.replace(/\s+/g, '');
-      if (/^[+-]?\d+(\.\d+)?$/.test(compact)) {
-        const num = parseFloat(compact);
+      const match = str.match(/^([+-]?\s*\d+(?:\.\d+)?)(?:\b|\s|\(|$)/);
+      if (match) {
+        const num = parseFloat(match[1].replace(/\s+/g, ''));
         if (num > 0) {
           return {
+            sign: 'positive',
+            isPositive: true,
+            isNegative: false,
             badgeClass: 'index-positive-badge',
-            cardClass: 'index-positive-card hover:brightness-95'
+            cardClass: 'index-positive-card hover:brightness-95',
+            rowClass: ''
           };
         }
         if (num < 0) {
           return {
+            sign: 'negative',
+            isPositive: false,
+            isNegative: true,
             badgeClass: 'index-negative-badge',
-            cardClass: 'index-negative-card hover:brightness-95'
+            cardClass: 'index-negative-card hover:brightness-95',
+            rowClass: 'negative-index-row'
           };
         }
       }
       return {
+        sign: 'neutral',
+        isPositive: false,
+        isNegative: false,
         badgeClass: 'index-neutral-badge',
-        cardClass: 'bg-slate-50 border-slate-300 hover:bg-slate-100'
+        cardClass: 'bg-slate-50 border-slate-300 hover:bg-slate-100',
+        rowClass: ''
       };
     }
 
     // ==========================================
     // 3.1.11 OUTGOING STATS FOR REQUESTED WORKPLACES (Preferences 1, 2, 3)
     // Shows how many employees going from each requested workplace, their index numbers (green if +, red if -), designation & name
+    // Turns results container red background if any result has a negative index number
     // ==========================================
     async function updateRequestedWorkplacesOutgoingStats() {
       let allRecords = [];
@@ -2844,6 +2924,9 @@ window.loadIncomingEmployeeById = async function(id) {
         console.error('Error fetching records for requested workplaces outgoing stats:', e);
         return;
       }
+
+      const defaultInfoClass = 'min-h-[34px] rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 flex flex-wrap items-center gap-1.5';
+      const negativeInfoClass = 'min-h-[34px] rounded-xl border-2 negative-index-box px-2.5 py-1.5 text-[11px] font-medium text-red-900 dark:text-red-100 flex flex-wrap items-center gap-1.5';
 
       [1, 2, 3].forEach(num => {
         const input = document.getElementById(`reqWorkPlace${num}`);
@@ -2856,6 +2939,7 @@ window.loadIncomingEmployeeById = async function(id) {
         if (!wpName) {
           countBadge.textContent = 'Outgoing: 0';
           countBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200';
+          infoEl.className = defaultInfoClass;
           infoEl.innerHTML = `<span class="text-slate-400 italic text-[10px]">සේවා ස්ථානයක් තෝරන්න (Select a workplace)</span>`;
           infoEl.classList.remove('hidden');
           return;
@@ -2872,11 +2956,16 @@ window.loadIncomingEmployeeById = async function(id) {
         if (count === 0) {
           countBadge.textContent = 'Outgoing: 0';
           countBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+          infoEl.className = defaultInfoClass;
           infoEl.innerHTML = `<span class="text-slate-400 italic text-[10px]">මෙම ආයතනයෙන් පිටවීමට ඉල්ලුම් කර ඇති සේවකයින් නැත (0 outgoing)</span>`;
           infoEl.classList.remove('hidden');
         } else {
+          const hasNegative = outgoingEmps.some(emp => getIndexSignStyles(emp.indexNo).isNegative);
           countBadge.textContent = `Outgoing: ${count}`;
-          countBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300';
+          countBadge.className = hasNegative
+            ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-red-600 text-white border border-red-700 shadow-xs'
+            : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300';
+          infoEl.className = hasNegative ? negativeInfoClass : defaultInfoClass;
 
           const badgesHtml = outgoingEmps.map(emp => {
             const rawIdx = emp.indexNo;
@@ -2905,9 +2994,10 @@ window.loadIncomingEmployeeById = async function(id) {
     }
 
     // ==========================================
-    // 3.1.12 TRANSFER BOARD DECISION LIVE STAFF & REQUESTED QUOTA CHECK
-    // Checks (Staff Requesting to Leave + Already Assigned via Board Decisions) >= Requested Staff Count
-    // Filtered by current employee's designation stream; displays Index No (green/red) & Designation
+    // 3.1.12 TRANSFER BOARD DECISION LIVE STAFF CHECK (Leaving vs Assigned)
+    // Compares Staff Assigned via Board Decisions vs Staff Requesting to Leave (related designation only)
+    // Turns #transferBoardDecision red if Assigned >= Leaving (when > 0) or if Leaving === 0 && Assigned > 0 (Exceeded)
+    // Shows Exceeded / Vacant / Balanced status and Index No (green/red) & Designation of Leaving and Assigned staff
     // ==========================================
     async function updateTransferBoardDecisionStats() {
       const boardInput = document.getElementById('transferBoardDecision');
@@ -2929,20 +3019,26 @@ window.loadIncomingEmployeeById = async function(id) {
         }
       }
 
-      const setBoardBoxRedState = (isRed) => {
-        if (isRed) {
+      const setBoardBoxVisualState = (state) => {
+        boardInput.classList.remove(
+          'board-decision-quota-exceeded', 'border-red-500', 'bg-red-50',
+          'board-decision-balanced-green', 'border-green-600', 'bg-green-50',
+          'border-emerald-500', 'bg-emerald-50/40', 'focus:ring-emerald-500', 'focus:border-emerald-600'
+        );
+        if (state === 'exceeded') {
           boardInput.classList.add('board-decision-quota-exceeded', 'border-red-500', 'bg-red-50');
-          boardInput.classList.remove('border-emerald-500', 'bg-emerald-50/40', 'focus:ring-emerald-500', 'focus:border-emerald-600');
+        } else if (state === 'balanced') {
+          boardInput.classList.add('board-decision-balanced-green', 'border-green-600', 'bg-green-50');
         } else {
-          boardInput.classList.remove('board-decision-quota-exceeded', 'border-red-500', 'bg-red-50');
           boardInput.classList.add('border-emerald-500', 'bg-emerald-50/40', 'focus:ring-emerald-500', 'focus:border-emerald-600');
         }
       };
 
       if (!boardWp) {
-        setBoardBoxRedState(false);
+        setBoardBoxVisualState('default');
         infoEl.className = 'min-h-[42px] rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2 text-[11px] font-bold text-slate-600 flex flex-col gap-1.5 transition';
-        infoEl.innerHTML = `<span class="text-slate-400 italic text-[10px]">ආයතනයක් තෝරාගත් පසු පිටවන, ලබා දුන් හා ඉල්ලූ නිලධාරීන්ගේ අනු අංක හා තනතුරු මෙහි දිස්වේ (Select workplace to view staff check)</span>`;
+        infoEl.innerHTML = `<span class="text-slate-400 italic text-[10px]">ආයතනයක් ඇතුළත් කළ පසු පිටවන හා ලබා දුන් නිලධාරීන්ගේ අනු අංක හා තනතුරු මෙහි දිස්වේ (Enter workplace to view staff status)</span>`;
+        await updateRequestedLocationsEligibility();
         return;
       }
 
@@ -2957,10 +3053,9 @@ window.loadIncomingEmployeeById = async function(id) {
       const lowerWp = boardWp.toLowerCase();
       const leavingList = [];
       const boardAssignedList = [];
-      const requestedInList = [];
 
       allRecords.forEach(emp => {
-        // Match current employee's designation stream if selected
+        // Filter by related designation only when a designation is selected in the form
         if (targetDesig && emp.designation) {
           if (!designationsMatch(targetDesig, emp.designation)) return;
         } else if (targetDesig && !emp.designation) {
@@ -2973,43 +3068,40 @@ window.loadIncomingEmployeeById = async function(id) {
         if ((emp.transferBoardDecision || '').trim().toLowerCase() === lowerWp) {
           boardAssignedList.push(emp);
         }
-        const r1 = (emp.reqWorkPlace1 || '').trim().toLowerCase();
-        const r2 = (emp.reqWorkPlace2 || '').trim().toLowerCase();
-        const r3 = (emp.reqWorkPlace3 || '').trim().toLowerCase();
-        if (r1 === lowerWp || r2 === lowerWp || r3 === lowerWp) {
-          requestedInList.push(emp);
-        }
       });
 
       const leavingCount = leavingList.length;
       const boardAssignedCount = boardAssignedList.length;
-      const requestedCount = requestedInList.length;
-      const combinedTotal = leavingCount + boardAssignedCount;
-      // If no employee requested to leave (leavingCount === 0) and staff is assigned (boardAssignedCount > 0), treat as Exceeded
-      const isZeroLeavingWithAssigned = leavingCount === 0 && boardAssignedCount > 0;
-      const isExceeded = combinedTotal > requestedCount || isZeroLeavingWithAssigned;
-      const isBalanced = !isExceeded && combinedTotal === requestedCount;
-      const quotaExceeded = isExceeded || (isBalanced && (combinedTotal > 0 || requestedCount > 0));
+      const diff = boardAssignedCount - leavingCount;
 
-      setBoardBoxRedState(quotaExceeded);
+      // Exceeded: Assigned > Leaving (includes Leaving === 0 && Assigned > 0) -> RED
+      // Balanced: Assigned === Leaving -> GREEN ("if same then green")
+      // Vacant: Assigned < Leaving -> Vacant badge
+      const isExceeded = (leavingCount === 0 && boardAssignedCount > 0) || boardAssignedCount > leavingCount;
+      const isBalanced = !isExceeded && boardAssignedCount === leavingCount;
 
-      infoEl.className = quotaExceeded
-        ? 'min-h-[42px] rounded-xl border-2 border-red-400 bg-red-50/80 dark:bg-red-950/30 dark:border-red-500/70 px-3 py-2 text-[11px] font-bold text-red-900 dark:text-red-200 flex flex-col gap-1.5 transition'
-        : 'min-h-[42px] rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2 text-[11px] font-bold text-slate-600 flex flex-col gap-1.5 transition';
+      if (isExceeded) {
+        setBoardBoxVisualState('exceeded');
+        infoEl.className = 'min-h-[42px] rounded-xl border-2 border-red-400 bg-red-50/80 dark:bg-red-950/30 dark:border-red-500/70 px-3 py-2 text-[11px] font-bold text-red-900 dark:text-red-200 flex flex-col gap-1.5 transition';
+      } else if (isBalanced && leavingCount > 0) {
+        setBoardBoxVisualState('balanced');
+        infoEl.className = 'min-h-[42px] rounded-xl border-2 border-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/30 dark:border-emerald-500/70 px-3 py-2 text-[11px] font-bold text-emerald-900 dark:text-emerald-200 flex flex-col gap-1.5 transition';
+      } else {
+        setBoardBoxVisualState('default');
+        infoEl.className = 'min-h-[42px] rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2 text-[11px] font-bold text-slate-600 flex flex-col gap-1.5 transition';
+      }
 
       let statusHtml = '';
-      if (combinedTotal === 0 && requestedCount === 0) {
-        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-slate-200/90 text-slate-800 border border-slate-300 text-[10px] font-black">⚖ Balanced (තුලිතයි: 0 / 0)</span>`;
+      if (leavingCount === 0 && boardAssignedCount === 0) {
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">⚖ Balanced (තුලිතයි: 0 / 0)</span>`;
       } else if (isExceeded) {
-        const exceedCount = isZeroLeavingWithAssigned
-          ? Math.max(boardAssignedCount, combinedTotal - requestedCount)
-          : (combinedTotal - requestedCount);
-        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-red-600 text-white border border-red-700 text-[10px] font-black shadow-xs">⚠ Exceeded (ඉක්මවා ඇත: +${exceedCount})</span>`;
+        const exceedAmt = diff > 0 ? diff : boardAssignedCount;
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-red-600 text-white border border-red-700 text-[10px] font-black shadow-xs">⚠ Exceeded (ඉක්මවා ඇත: +${exceedAmt})</span>`;
       } else if (isBalanced) {
-        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-amber-600 text-white border border-amber-700 text-[10px] font-black shadow-xs">⚖ Balanced (තුලිතයි: ${combinedTotal} / ${requestedCount})</span>`;
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white border border-emerald-700 text-[10px] font-black shadow-xs">✓ Balanced (තුලිතයි: ${boardAssignedCount} / ${leavingCount})</span>`;
       } else {
-        const vacantCount = requestedCount - combinedTotal;
-        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">✓ Vacant (පුරප්පාඩු: ${vacantCount})</span>`;
+        const vacantAmt = leavingCount - boardAssignedCount;
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-300 text-[10px] font-black">● Vacant (පුරප්පාඩු: ${vacantAmt})</span>`;
       }
 
       const formatEmployeeTags = (list) => {
@@ -3029,23 +3121,21 @@ window.loadIncomingEmployeeById = async function(id) {
         }).join(' ');
       };
 
+      const assignedPillClass = isExceeded
+        ? 'bg-red-600 text-white border border-red-700'
+        : (isBalanced && leavingCount > 0)
+          ? 'bg-emerald-600 text-white border border-emerald-700'
+          : 'bg-sky-50 text-sky-800 border border-sky-300';
+
       infoEl.innerHTML = `
         <div class="w-full flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-black" title="Staff requesting to leave this institution">
+            <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-black" title="Staff requesting to leave this institution (Related designation only)">
               Leaving (පිටවන): ${leavingCount}
             </span>
-            <span class="text-slate-400 font-black">+</span>
-            <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-300 text-[10px] font-black" title="Staff already assigned to this institution via Transfer Board Decision">
+            <span class="text-slate-400 font-black">|</span>
+            <span class="px-2 py-0.5 rounded-md ${assignedPillClass} text-[10px] font-black" title="Staff already assigned to this institution via Transfer Board Decision (Related designation only)">
               Assigned (ලබා දුන්): ${boardAssignedCount}
-            </span>
-            <span class="text-slate-400 font-black">=</span>
-            <span class="px-2 py-0.5 rounded-md ${quotaExceeded ? 'bg-red-600 text-white border border-red-700' : 'bg-indigo-50 text-indigo-800 border border-indigo-300'} text-[10px] font-black">
-              Total: ${combinedTotal}
-            </span>
-            <span class="text-slate-400 font-black">/</span>
-            <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-300 text-[10px] font-black" title="Staff requesting to come to this institution (Preferences 1-3)">
-              Requested (ඉල්ලූ): ${requestedCount}
             </span>
           </div>
           <div>${statusHtml}</div>
@@ -3056,7 +3146,137 @@ window.loadIncomingEmployeeById = async function(id) {
           ${boardAssignedCount > 0 ? `<div class="flex flex-wrap items-center gap-1"><span class="text-sky-800 dark:text-sky-300 font-black mr-1">ලබා දුන් (Assigned):</span> ${formatEmployeeTags(boardAssignedList)}</div>` : ''}
         </div>` : ''}
       `;
+
+      await updateRequestedLocationsEligibility(allRecords);
     }
+
+    // Evaluates whether it is currently possible to assign the form's employee to each of their requested locations (Preferences 1-3)
+    async function updateRequestedLocationsEligibility(preloadedRecords) {
+      const container = document.getElementById('requestedLocationsEligibilityList');
+      const desigBadge = document.getElementById('eligibilityDesigBadge');
+      const desigEl = document.getElementById('designation');
+      if (!container) return;
+
+      const targetDesig = desigEl ? desigEl.value.trim() : '';
+      if (desigBadge) {
+        if (targetDesig) {
+          const baseDesig = normalizeDesignation(targetDesig) || targetDesig;
+          desigBadge.textContent = `Related Only: ${baseDesig}`;
+        } else {
+          desigBadge.textContent = 'සියල්ල — තනතුර තෝරා නැත (All)';
+        }
+      }
+
+      let allRecords = preloadedRecords;
+      if (!allRecords) {
+        try {
+          allRecords = await db.EmployeeTransfers.toArray();
+        } catch (e) {
+          console.error('Error fetching records for eligibility check:', e);
+          return;
+        }
+      }
+
+      const prefs = [
+        { num: 1, label: '1 වන මනාපය (1st)', wp: (document.getElementById('reqWorkPlace1')?.value || '').trim() },
+        { num: 2, label: '2 වන මනාපය (2nd)', wp: (document.getElementById('reqWorkPlace2')?.value || '').trim() },
+        { num: 3, label: '3 වන මනාපය (3rd)', wp: (document.getElementById('reqWorkPlace3')?.value || '').trim() }
+      ];
+
+      container.innerHTML = prefs.map(pref => {
+        if (!pref.wp) {
+          return `
+            <div class="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-2.5 flex flex-col justify-between">
+              <div class="text-[10px] font-black text-slate-400 uppercase">${pref.label}</div>
+              <div class="text-[11px] text-slate-400 italic mt-1">සේවා ස්ථානයක් සඳහන් කර නැත</div>
+            </div>
+          `;
+        }
+
+        const lowerWp = pref.wp.toLowerCase();
+        let leavingCount = 0;
+        let assignedCount = 0;
+        let alreadyAssignedHere = false;
+
+        allRecords.forEach(emp => {
+          if (targetDesig && emp.designation) {
+            if (!designationsMatch(targetDesig, emp.designation)) return;
+          } else if (targetDesig && !emp.designation) {
+            return;
+          }
+
+          if ((emp.currentWorkPlace || '').trim().toLowerCase() === lowerWp) {
+            leavingCount++;
+          }
+          if ((emp.transferBoardDecision || '').trim().toLowerCase() === lowerWp) {
+            assignedCount++;
+            if (selectedRecordId && emp.id === selectedRecordId) {
+              alreadyAssignedHere = true;
+            }
+          }
+        });
+
+        const otherAssigned = alreadyAssignedHere ? Math.max(0, assignedCount - 1) : assignedCount;
+        let canAssign = false;
+        let statusBadge = '';
+        let cardTheme = '';
+        let detailNote = '';
+
+        if (leavingCount === 0) {
+          canAssign = false;
+          cardTheme = 'border-red-300 bg-red-50/80 dark:bg-red-950/30 dark:border-red-600/60';
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-black">✗ අනුයුක්ත කළ නොහැක (Not Possible)</span>`;
+          detailNote = assignedCount > 0
+            ? `පිටවන අය නැත (Leaving: 0) | දැනටමත් Exceed (+${assignedCount})`
+            : `මෙම ස්ථානයෙන් පිටවීමට කිසිවෙකු ඉල්ලා නැත (Leaving: 0)`;
+        } else if (alreadyAssignedHere) {
+          if (assignedCount <= leavingCount) {
+            canAssign = true;
+            cardTheme = 'border-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/30 dark:border-emerald-500/60';
+            const st = assignedCount === leavingCount ? `Balanced (${assignedCount}/${leavingCount})` : `Vacant (${leavingCount - assignedCount})`;
+            statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">✓ දැනටමත් අනුයුක්තයි (Assigned - ${st})</span>`;
+            detailNote = `පිටවන: ${leavingCount} | ලබා දුන්: ${assignedCount}`;
+          } else {
+            canAssign = false;
+            cardTheme = 'border-red-300 bg-red-50/80 dark:bg-red-950/30 dark:border-red-600/60';
+            statusBadge = `<span class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-black">⚠ ඉක්මවා ඇත (Exceeded +${assignedCount - leavingCount})</span>`;
+            detailNote = `පිටවන: ${leavingCount} | ලබා දුන්: ${assignedCount}`;
+          }
+        } else if (otherAssigned < leavingCount) {
+          canAssign = true;
+          const vacantBefore = leavingCount - otherAssigned;
+          cardTheme = 'border-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/30 dark:border-emerald-500/60';
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">✓ අනුයුක්ත කළ හැක (Possible)</span>`;
+          detailNote = `පිටවන: ${leavingCount} | ලබා දුන්: ${assignedCount} (පුරප්පාඩු: ${vacantBefore})`;
+        } else {
+          canAssign = false;
+          cardTheme = 'border-red-300 bg-red-50/80 dark:bg-red-950/30 dark:border-red-600/60';
+          const reason = otherAssigned === leavingCount ? `දැනටමත් Balanced (${leavingCount}/${leavingCount})` : `දැනටමත් Exceed (+${otherAssigned - leavingCount})`;
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-black">✗ අනුයුක්ත කළ නොහැක (Not Possible)</span>`;
+          detailNote = `${reason} — අනුයුක්ත කළහොත් Exceed වේ`;
+        }
+
+        return `
+          <div class="rounded-xl border-2 p-2.5 flex flex-col justify-between gap-1.5 transition cursor-pointer hover:brightness-95 ${cardTheme}" onclick="applyBoardDecisionFromEligibility(${pref.num})" title="ක්ලික් කර මණ්ඩල තීරණය ලෙස ඇතුළත් කරන්න (Click to set as Board Decision)">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">${pref.label}</span>
+              ${statusBadge}
+            </div>
+            <div class="font-black text-slate-900 dark:text-white text-[11px] leading-snug break-words">${pref.wp}</div>
+            <div class="text-[10px] font-bold ${canAssign ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-800 dark:text-red-300'}">${detailNote}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.applyBoardDecisionFromEligibility = function(prefNum) {
+      const src = document.getElementById(`reqWorkPlace${prefNum}`);
+      const dst = document.getElementById('transferBoardDecision');
+      if (src && dst && src.value.trim()) {
+        dst.value = src.value.trim();
+        updateTransferBoardDecisionStats();
+      }
+    };
 
     function setupComboboxBehavior() {
       const wrappers = document.querySelectorAll('.workplace-combobox-wrapper');
@@ -3077,6 +3297,7 @@ window.loadIncomingEmployeeById = async function(id) {
             updateOutgoingCurrentWpRequestsList(input.value);
           } else if (['reqWorkPlace1', 'reqWorkPlace2', 'reqWorkPlace3'].includes(input.id)) {
             updateRequestedWorkplacesOutgoingStats();
+            updateRequestedLocationsEligibility();
           } else if (input.id === 'transferBoardDecision') {
             updateTransferBoardDecisionStats();
           }
@@ -3090,6 +3311,7 @@ window.loadIncomingEmployeeById = async function(id) {
         } else if (['reqWorkPlace1', 'reqWorkPlace2', 'reqWorkPlace3'].includes(input.id)) {
           input.addEventListener('change', () => {
             updateRequestedWorkplacesOutgoingStats();
+            updateRequestedLocationsEligibility();
           });
         } else if (input.id === 'transferBoardDecision') {
           input.addEventListener('change', () => {
@@ -3135,6 +3357,7 @@ window.loadIncomingEmployeeById = async function(id) {
               updateOutgoingCurrentWpRequestsList(w.name);
             } else if (['reqWorkPlace1', 'reqWorkPlace2', 'reqWorkPlace3'].includes(input.id)) {
               updateRequestedWorkplacesOutgoingStats();
+              updateRequestedLocationsEligibility();
             } else if (input.id === 'transferBoardDecision') {
               updateTransferBoardDecisionStats();
             }
@@ -3357,6 +3580,7 @@ window.loadIncomingEmployeeById = async function(id) {
               updateOutgoingCurrentWpRequestsList(w.name);
             } else if (['reqWorkPlace1', 'reqWorkPlace2', 'reqWorkPlace3'].includes(activeInputForInstituteInsert.id)) {
               updateRequestedWorkplacesOutgoingStats();
+              updateRequestedLocationsEligibility();
             } else if (activeInputForInstituteInsert.id === 'transferBoardDecision') {
               updateTransferBoardDecisionStats();
             }
@@ -3398,14 +3622,18 @@ window.loadIncomingEmployeeById = async function(id) {
       }
 
       filtered.forEach(rec => {
+        const signStyles = getIndexSignStyles(rec.indexNo);
+        const idxDisplay = (rec.indexNo !== undefined && rec.indexNo !== null && String(rec.indexNo).trim() !== '') ? String(rec.indexNo).trim() : '-';
         const row = document.createElement('div');
-        row.className = 'p-3 hover:bg-sky-50/80 hover:text-brand-800 cursor-pointer transition flex items-center justify-between';
+        row.className = signStyles.isNegative
+          ? `p-3 hover:brightness-95 cursor-pointer transition flex items-center justify-between border-b border-red-200 ${signStyles.cardClass}`
+          : 'p-3 hover:bg-sky-50/80 hover:text-brand-800 cursor-pointer transition flex items-center justify-between';
         row.innerHTML = `
           <div>
             <div class="font-black text-slate-800">${rec.name}</div>
             <div class="text-[10px] text-slate-500 font-bold">NIC: ${rec.idNumber} | Desig: ${rec.designation || '-'}</div>
           </div>
-          <span class="bg-brand-50 border border-brand-200 text-brand-800 px-2.5 py-1 rounded-lg text-[10px] font-black">#${rec.indexNo}</span>
+          <span class="font-mono border px-2.5 py-1 rounded-lg text-[10px] font-black shrink-0 ${signStyles.badgeClass}">#${idxDisplay}</span>
         `;
         row.addEventListener('click', () => loadRecordIntoForm(rec));
         resultsDiv.appendChild(row);
@@ -3523,16 +3751,26 @@ window.loadIncomingEmployeeById = async function(id) {
       }
 
       const banner = document.getElementById('aboveFormEmployeeRefBanner');
+      const bannerCard = banner ? banner.firstElementChild : null;
       const bannerText = document.getElementById('aboveFormEmployeeRefText');
 
       if (lastEnteredEmployee && (lastEnteredEmployee.name || lastEnteredEmployee.designation || lastEnteredEmployee.currentWorkPlace)) {
         const name = lastEnteredEmployee.name || 'නම සඳහන් කර නැත';
         const desig = lastEnteredEmployee.designation || '-';
         const wp = lastEnteredEmployee.currentWorkPlace || '-';
-        const idx = lastEnteredEmployee.indexNo ? `[#${lastEnteredEmployee.indexNo}] ` : '';
+        const sign = getIndexSignStyles(lastEnteredEmployee.indexNo);
+        const idxHtml = lastEnteredEmployee.indexNo
+          ? `<span class="font-mono font-black px-1.5 py-0.5 rounded border mr-1.5 ${sign.badgeClass}">#${lastEnteredEmployee.indexNo}</span>`
+          : '';
 
-        const refText = `${idx}නම: ${name}  |  තනතුර: ${desig}  |  සේවා ස්ථානය: ${wp}`;
-        if (bannerText) bannerText.textContent = refText;
+        if (bannerCard) {
+          bannerCard.className = sign.isNegative
+            ? 'negative-index-box border-2 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3'
+            : 'bg-gradient-to-r from-amber-50 via-sky-50 to-indigo-50 border border-amber-300 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-3';
+        }
+        if (bannerText) {
+          bannerText.innerHTML = `${idxHtml}නම: ${name}  |  තනතුර: ${desig}  |  සේවා ස්ථානය: ${wp}`;
+        }
         if (banner) banner.classList.remove('hidden');
       } else {
         if (banner) banner.classList.add('hidden');
@@ -3797,11 +4035,14 @@ window.loadIncomingEmployeeById = async function(id) {
         if (rec.reqWorkPlace3) reqList.push(`3. ${rec.reqWorkPlace3}`);
         const reqStr = reqList.join('<br>') || '-';
 
+        const signStyles = getIndexSignStyles(rec.indexNo);
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 border-b border-slate-100 transition';
+        tr.className = signStyles.isNegative
+          ? 'negative-index-row border-b border-red-200 transition'
+          : 'hover:bg-slate-50/80 border-b border-slate-100 transition';
         tr.innerHTML = `
           <td class="p-3 text-slate-400 font-bold">${idx + 1}</td>
-          <td class="p-3"><span class="bg-sky-50 border border-sky-200 text-sky-800 px-2 py-0.5 rounded-md font-black text-xs">#${rec.indexNo || '-'}</span></td>
+          <td class="p-3"><span class="border px-2 py-0.5 rounded-md font-mono font-black text-xs ${signStyles.badgeClass}">#${rec.indexNo || '-'}</span></td>
           <td class="p-3 text-slate-900 font-black">${rec.name || '-'}</td>
           <td class="p-3 text-slate-700">${rec.designation || '-'}</td>
           <td class="p-3 text-slate-600 font-bold">${rec.idNumber || '-'}</td>
@@ -4467,13 +4708,20 @@ window.loadIncomingEmployeeById = async function(id) {
             choiceBadge = '<span class="bg-slate-100 text-slate-700 border border-slate-300 px-1.5 py-0.2 rounded text-[9px] font-black" title="Other Workplace">Other</span>';
           }
         }
+        const signStyles = getIndexSignStyles(emp.indexNo);
+        const cardSurfaceClass = signStyles.isNegative
+          ? 'negative-index-box border-2'
+          : 'bg-white/95 border border-slate-200/90 hover:border-slate-300';
+        const idxBadgeClass = signStyles.isNegative || signStyles.isPositive
+          ? `border ${signStyles.badgeClass}`
+          : `${tagBg} ${tagText}`;
         return `
-          <div class="bg-white/95 border border-slate-200/90 rounded-xl p-2.5 shadow-xs text-[11px] leading-tight hover:border-slate-300 transition">
+          <div class="${cardSurfaceClass} rounded-xl p-2.5 shadow-xs text-[11px] leading-tight transition">
             <div class="flex items-center justify-between gap-1 mb-1">
               <span class="font-black text-slate-800">${emp.name || 'නම සඳහන් කර නැත'}</span>
               <div class="flex items-center gap-1 shrink-0">
                 ${choiceBadge}
-                <span class="${tagBg} ${tagText} px-2 py-0.5 rounded-md text-[10px] font-black shadow-xs">#${emp.indexNo}</span>
+                <span class="${idxBadgeClass} px-2 py-0.5 rounded-md text-[10px] font-black shadow-xs">#${emp.indexNo}</span>
               </div>
             </div>
             <div class="text-[10px] text-slate-600 font-bold truncate" title="${emp.designation || '-'}">
@@ -5496,11 +5744,14 @@ window.loadIncomingEmployeeById = async function(id) {
         tbodyOtherDetails.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">වෙනත් කරුණු සඳහන් කළ සේවකයින් කිසිවෙකු හමු නොවීය (No employees with other details found).</td></tr>';
       } else {
         employeesWithOtherDetails.forEach((emp, index) => {
+          const signStyles = getIndexSignStyles(emp.indexNo);
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+          tr.className = signStyles.isNegative
+            ? 'negative-index-row transition border-b border-red-200'
+            : 'hover:bg-slate-50 transition border-b border-slate-100';
           tr.innerHTML = `
             <td class="p-3 text-center text-slate-400 font-bold">${index + 1}</td>
-            <td class="p-3 font-mono font-black text-brand-600">${emp.indexNo || '-'}</td>
+            <td class="p-3 font-mono font-black"><span class="px-2 py-0.5 rounded-md border text-xs ${signStyles.badgeClass}">${emp.indexNo || '-'}</span></td>
             <td class="p-3 text-slate-800 font-bold">${emp.name || '-'}</td>
             <td class="p-3 text-slate-700 font-bold">${emp.currentWorkPlace || '-'}</td>
             <td class="p-3 text-slate-800 font-medium whitespace-pre-wrap leading-relaxed bg-amber-50/30 rounded-lg">${emp.otherDetail}</td>

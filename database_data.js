@@ -1,5 +1,5 @@
 window.INITIAL_DATABASE_DATA = {
-  "exportedAt": "2026-12-10T07:07:30.294Z",
+  "exportedAt": "2026-12-10T09:05:57.727Z",
   "version": "2027.1",
   "EmployeeTransfers": [
     {
@@ -109,7 +109,7 @@ window.INITIAL_DATABASE_DATA = {
       "reqWorkPlace2": "ඌව පළාත් අධ්‍යාපන අමාත්‍යාංශය",
       "reqWorkPlace3": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
       "otherDetail": "අභ්‍යන්තර විගණන දෙපාර්තමේන්තුවේ වසර 7කි.",
-      "transferBoardDecision": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
+      "transferBoardDecision": "",
       "id": 5
     },
     {
