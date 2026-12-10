@@ -383,6 +383,24 @@
       border-color: #64748b !important;
     }
 
+    /* Transfer Board Decision Red Alert State when (Leaving + Assigned) >= Quota */
+    #transferBoardDecision.board-decision-quota-exceeded {
+      background-color: #fee2e2 !important;
+      border-color: #ef4444 !important;
+      color: #991b1b !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+    }
+    #transferBoardDecision.board-decision-quota-exceeded:focus {
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.35) !important;
+    }
+    html.dark #transferBoardDecision.board-decision-quota-exceeded {
+      background-color: rgba(185, 28, 28, 0.38) !important;
+      border-color: #f87171 !important;
+      color: #fecaca !important;
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.3) !important;
+    }
+
     /* Toggle Switch Styling */
     .theme-switch-slider {
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -987,27 +1005,45 @@
           </div>
 
           <!-- Row 5: Other Detail & Transfer Board Decision -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <div class="md:col-span-6">
+          <div class="space-y-4">
+            <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">
                 11. වෙනත් කරුණු (Other Details)
               </label>
               <textarea id="otherDetail" rows="2" placeholder="වෙනත් විශේෂ කරුණු වේ නම්..." class="w-full text-xs px-3.5 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:outline-none resize-none bg-white transition"></textarea>
             </div>
 
-            <div class="md:col-span-6">
-              <label class="block text-xs font-black text-emerald-900 mb-1.5 flex items-center justify-between">
-                <span class="flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  12. ස්ථාන මාරු මණ්ඩල තීරණය (Transfer Board Decision)
-                </span>
-                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-black border border-emerald-300">Board Assigned</span>
-              </label>
-              <div class="relative workplace-combobox-wrapper" data-field="transferBoardDecision">
-                <input type="text" id="transferBoardDecision" autocomplete="off" placeholder="මණ්ඩල තීරණය අනුව නියමිත ආයතනය..." class="w-full text-xs px-3.5 py-2.5 border-2 border-emerald-500 bg-emerald-50/40 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-600 focus:outline-none transition">
-                <div class="combobox-dropdown hidden absolute z-30 left-0 right-0 mt-1.5 max-h-40 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-2xl divide-y divide-slate-100 text-xs"></div>
+            <div class="border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl p-3.5 bg-gradient-to-br from-emerald-50/40 via-white to-emerald-50/20 dark:from-slate-800/60 dark:via-slate-900/60 dark:to-slate-800/60 shadow-sm">
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                <!-- Left: Transfer Board Decision Textbox -->
+                <div class="md:col-span-5">
+                  <label class="block text-xs font-black text-emerald-900 mb-1.5 flex items-center justify-between">
+                    <span class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      12. ස්ථාන මාරු මණ්ඩල තීරණය (Transfer Board Decision)
+                    </span>
+                    <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-black border border-emerald-300">Board Assigned</span>
+                  </label>
+                  <div class="relative workplace-combobox-wrapper" data-field="transferBoardDecision">
+                    <input type="text" id="transferBoardDecision" autocomplete="off" placeholder="මණ්ඩල තීරණය අනුව නියමිත ආයතනය..." class="w-full text-xs px-3.5 py-2.5 border-2 border-emerald-500 bg-emerald-50/40 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-600 focus:outline-none transition">
+                    <div class="combobox-dropdown hidden absolute z-30 left-0 right-0 mt-1.5 max-h-40 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-2xl divide-y divide-slate-100 text-xs"></div>
+                  </div>
+                  <span class="text-[10px] text-slate-400 font-bold block mt-1">Populated dynamically from Workplaces database table</span>
+                </div>
+
+                <!-- Right (In front of Textbox): Automatic Leaving + Assigned vs Requested Quota + Employee Index No & Designation -->
+                <div class="md:col-span-7 flex flex-col justify-center">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[10px] font-black text-slate-600 uppercase tracking-wide flex items-center gap-1.5">
+                      <span>ආයතනයේ සංඛ්‍යාලේඛන හා නිලධාරී විස්තර (Staff Leaving + Assigned vs Requested)</span>
+                      <span id="boardDecisionDesigFilterBadge" class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 normal-case font-bold">සියල්ල (All)</span>
+                    </span>
+                  </div>
+                  <div id="transferBoardDecisionStatsInfo" class="min-h-[42px] rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2 text-[11px] font-bold text-slate-600 flex flex-col gap-1.5">
+                    <span class="text-slate-400 italic text-[10px]">ආයතනයක් තෝරාගත් පසු පිටවන, ලබා දුන් හා ඉල්ලූ නිලධාරීන්ගේ අනු අංක හා තනතුරු මෙහි දිස්වේ (Select workplace to view staff check)</span>
+                  </div>
+                </div>
               </div>
-              <span class="text-[10px] text-slate-400 font-bold block mt-1">Populated dynamically from Workplaces database table</span>
             </div>
           </div>
 
@@ -2230,6 +2266,8 @@
       renderInstituteSearchResults('');
       renderMasterDataLists();
       updateDashboardCounts();
+      if (typeof updateRequestedWorkplacesOutgoingStats === 'function') updateRequestedWorkplacesOutgoingStats();
+      if (typeof updateTransferBoardDecisionStats === 'function') updateTransferBoardDecisionStats();
     }
 
     async function updateDashboardCounts() {
@@ -2290,9 +2328,10 @@
         // Helper: Normalize designation for flexible service-level matching (e.g. "සංවර්ධන නිලධාරි III" -> "සංවර්ධන නිලධාරි")
     function normalizeDesignation(desig) {
       if (!desig) return '';
-      // Strip Roman numerals (I, II, III, IV, V), parentheses, and grade keywords like ශ්‍රේණිය
-      let cleaned = desig.replace(/\b(I{1,3}|IV|V|විශේෂ\s*ශ්‍රේණිය|ශ්‍රේණිය)\b/gi, '');
-      cleaned = cleaned.replace(/\(.*?\)/g, '');
+      // Strip parenthetical grades, Roman numerals (I, II, III, IV, V), and Sinhala grade keywords
+      let cleaned = desig.replace(/\(.*?\)/g, '');
+      cleaned = cleaned.replace(/\b(I{1,3}|IV|V)\b/gi, '');
+      cleaned = cleaned.replace(/(විශේෂ\s*ශ්‍රේණිය|ශ්‍රේණිය)/gi, '');
       return cleaned.replace(/\s+/g, ' ').trim().toLowerCase();
     }
 
@@ -2865,6 +2904,160 @@ window.loadIncomingEmployeeById = async function(id) {
       });
     }
 
+    // ==========================================
+    // 3.1.12 TRANSFER BOARD DECISION LIVE STAFF & REQUESTED QUOTA CHECK
+    // Checks (Staff Requesting to Leave + Already Assigned via Board Decisions) >= Requested Staff Count
+    // Filtered by current employee's designation stream; displays Index No (green/red) & Designation
+    // ==========================================
+    async function updateTransferBoardDecisionStats() {
+      const boardInput = document.getElementById('transferBoardDecision');
+      const infoEl = document.getElementById('transferBoardDecisionStatsInfo');
+      const desigBadge = document.getElementById('boardDecisionDesigFilterBadge');
+      const desigEl = document.getElementById('designation');
+
+      if (!boardInput || !infoEl) return;
+
+      const boardWp = boardInput.value.trim();
+      const targetDesig = desigEl ? desigEl.value.trim() : '';
+
+      if (desigBadge) {
+        if (targetDesig) {
+          const baseDesig = normalizeDesignation(targetDesig) || targetDesig;
+          desigBadge.textContent = `Related Only: ${baseDesig}`;
+        } else {
+          desigBadge.textContent = 'සියල්ල — තනතුර තෝරා නැත (All)';
+        }
+      }
+
+      const setBoardBoxRedState = (isRed) => {
+        if (isRed) {
+          boardInput.classList.add('board-decision-quota-exceeded', 'border-red-500', 'bg-red-50');
+          boardInput.classList.remove('border-emerald-500', 'bg-emerald-50/40', 'focus:ring-emerald-500', 'focus:border-emerald-600');
+        } else {
+          boardInput.classList.remove('board-decision-quota-exceeded', 'border-red-500', 'bg-red-50');
+          boardInput.classList.add('border-emerald-500', 'bg-emerald-50/40', 'focus:ring-emerald-500', 'focus:border-emerald-600');
+        }
+      };
+
+      if (!boardWp) {
+        setBoardBoxRedState(false);
+        infoEl.className = 'min-h-[42px] rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2 text-[11px] font-bold text-slate-600 flex flex-col gap-1.5 transition';
+        infoEl.innerHTML = `<span class="text-slate-400 italic text-[10px]">ආයතනයක් තෝරාගත් පසු පිටවන, ලබා දුන් හා ඉල්ලූ නිලධාරීන්ගේ අනු අංක හා තනතුරු මෙහි දිස්වේ (Select workplace to view staff check)</span>`;
+        return;
+      }
+
+      let allRecords = [];
+      try {
+        allRecords = await db.EmployeeTransfers.toArray();
+      } catch (e) {
+        console.error('Error fetching records for board decision stats:', e);
+        return;
+      }
+
+      const lowerWp = boardWp.toLowerCase();
+      const leavingList = [];
+      const boardAssignedList = [];
+      const requestedInList = [];
+
+      allRecords.forEach(emp => {
+        // Match current employee's designation stream if selected
+        if (targetDesig && emp.designation) {
+          if (!designationsMatch(targetDesig, emp.designation)) return;
+        } else if (targetDesig && !emp.designation) {
+          return;
+        }
+
+        if ((emp.currentWorkPlace || '').trim().toLowerCase() === lowerWp) {
+          leavingList.push(emp);
+        }
+        if ((emp.transferBoardDecision || '').trim().toLowerCase() === lowerWp) {
+          boardAssignedList.push(emp);
+        }
+        const r1 = (emp.reqWorkPlace1 || '').trim().toLowerCase();
+        const r2 = (emp.reqWorkPlace2 || '').trim().toLowerCase();
+        const r3 = (emp.reqWorkPlace3 || '').trim().toLowerCase();
+        if (r1 === lowerWp || r2 === lowerWp || r3 === lowerWp) {
+          requestedInList.push(emp);
+        }
+      });
+
+      const leavingCount = leavingList.length;
+      const boardAssignedCount = boardAssignedList.length;
+      const requestedCount = requestedInList.length;
+      const combinedTotal = leavingCount + boardAssignedCount;
+      // If no employee requested to leave (leavingCount === 0) and staff is assigned (boardAssignedCount > 0), treat as Exceeded
+      const isZeroLeavingWithAssigned = leavingCount === 0 && boardAssignedCount > 0;
+      const isExceeded = combinedTotal > requestedCount || isZeroLeavingWithAssigned;
+      const isBalanced = !isExceeded && combinedTotal === requestedCount;
+      const quotaExceeded = isExceeded || (isBalanced && (combinedTotal > 0 || requestedCount > 0));
+
+      setBoardBoxRedState(quotaExceeded);
+
+      infoEl.className = quotaExceeded
+        ? 'min-h-[42px] rounded-xl border-2 border-red-400 bg-red-50/80 dark:bg-red-950/30 dark:border-red-500/70 px-3 py-2 text-[11px] font-bold text-red-900 dark:text-red-200 flex flex-col gap-1.5 transition'
+        : 'min-h-[42px] rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2 text-[11px] font-bold text-slate-600 flex flex-col gap-1.5 transition';
+
+      let statusHtml = '';
+      if (combinedTotal === 0 && requestedCount === 0) {
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-slate-200/90 text-slate-800 border border-slate-300 text-[10px] font-black">⚖ Balanced (තුලිතයි: 0 / 0)</span>`;
+      } else if (isExceeded) {
+        const exceedCount = isZeroLeavingWithAssigned
+          ? Math.max(boardAssignedCount, combinedTotal - requestedCount)
+          : (combinedTotal - requestedCount);
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-red-600 text-white border border-red-700 text-[10px] font-black shadow-xs">⚠ Exceeded (ඉක්මවා ඇත: +${exceedCount})</span>`;
+      } else if (isBalanced) {
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-amber-600 text-white border border-amber-700 text-[10px] font-black shadow-xs">⚖ Balanced (තුලිතයි: ${combinedTotal} / ${requestedCount})</span>`;
+      } else {
+        const vacantCount = requestedCount - combinedTotal;
+        statusHtml = `<span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">✓ Vacant (පුරප්පාඩු: ${vacantCount})</span>`;
+      }
+
+      const formatEmployeeTags = (list) => {
+        if (!list.length) return '';
+        return list.map(emp => {
+          const sign = getIndexSignStyles(emp.indexNo);
+          const idxStr = (emp.indexNo !== undefined && emp.indexNo !== null && String(emp.indexNo).trim() !== '') ? String(emp.indexNo).trim() : '-';
+          const desigStr = emp.designation || 'තනතුර නොදන්වා ඇත';
+          const nameStr = emp.name || 'නම සඳහන් කර නැත';
+          return `
+            <span class="inline-flex flex-wrap items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer transition ${sign.cardClass}" onclick="loadIncomingEmployeeById(${emp.id})" title="${nameStr} - ක්ලික් කර පෝරමයට ලබාගන්න (Click to Load)">
+              <span class="font-mono font-black px-1 py-0.5 rounded border ${sign.badgeClass}">#${idxStr}</span>
+              <span class="text-slate-900 dark:text-white font-black">${desigStr}</span>
+              <span class="text-slate-400 font-normal">(${nameStr})</span>
+            </span>
+          `;
+        }).join(' ');
+      };
+
+      infoEl.innerHTML = `
+        <div class="w-full flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-black" title="Staff requesting to leave this institution">
+              Leaving (පිටවන): ${leavingCount}
+            </span>
+            <span class="text-slate-400 font-black">+</span>
+            <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-300 text-[10px] font-black" title="Staff already assigned to this institution via Transfer Board Decision">
+              Assigned (ලබා දුන්): ${boardAssignedCount}
+            </span>
+            <span class="text-slate-400 font-black">=</span>
+            <span class="px-2 py-0.5 rounded-md ${quotaExceeded ? 'bg-red-600 text-white border border-red-700' : 'bg-indigo-50 text-indigo-800 border border-indigo-300'} text-[10px] font-black">
+              Total: ${combinedTotal}
+            </span>
+            <span class="text-slate-400 font-black">/</span>
+            <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-300 text-[10px] font-black" title="Staff requesting to come to this institution (Preferences 1-3)">
+              Requested (ඉල්ලූ): ${requestedCount}
+            </span>
+          </div>
+          <div>${statusHtml}</div>
+        </div>
+        ${(leavingCount > 0 || boardAssignedCount > 0) ? `
+        <div class="w-full flex flex-col gap-1.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/70 text-[10px]">
+          ${leavingCount > 0 ? `<div class="flex flex-wrap items-center gap-1"><span class="text-amber-800 dark:text-amber-300 font-black mr-1">පිටවන (Leaving):</span> ${formatEmployeeTags(leavingList)}</div>` : ''}
+          ${boardAssignedCount > 0 ? `<div class="flex flex-wrap items-center gap-1"><span class="text-sky-800 dark:text-sky-300 font-black mr-1">ලබා දුන් (Assigned):</span> ${formatEmployeeTags(boardAssignedList)}</div>` : ''}
+        </div>` : ''}
+      `;
+    }
+
     function setupComboboxBehavior() {
       const wrappers = document.querySelectorAll('.workplace-combobox-wrapper');
       
@@ -2884,6 +3077,8 @@ window.loadIncomingEmployeeById = async function(id) {
             updateOutgoingCurrentWpRequestsList(input.value);
           } else if (['reqWorkPlace1', 'reqWorkPlace2', 'reqWorkPlace3'].includes(input.id)) {
             updateRequestedWorkplacesOutgoingStats();
+          } else if (input.id === 'transferBoardDecision') {
+            updateTransferBoardDecisionStats();
           }
         });
 
@@ -2895,6 +3090,10 @@ window.loadIncomingEmployeeById = async function(id) {
         } else if (['reqWorkPlace1', 'reqWorkPlace2', 'reqWorkPlace3'].includes(input.id)) {
           input.addEventListener('change', () => {
             updateRequestedWorkplacesOutgoingStats();
+          });
+        } else if (input.id === 'transferBoardDecision') {
+          input.addEventListener('change', () => {
+            updateTransferBoardDecisionStats();
           });
         }
 
@@ -2936,6 +3135,8 @@ window.loadIncomingEmployeeById = async function(id) {
               updateOutgoingCurrentWpRequestsList(w.name);
             } else if (['reqWorkPlace1', 'reqWorkPlace2', 'reqWorkPlace3'].includes(input.id)) {
               updateRequestedWorkplacesOutgoingStats();
+            } else if (input.id === 'transferBoardDecision') {
+              updateTransferBoardDecisionStats();
             }
           });
           dropdown.appendChild(item);
@@ -2954,6 +3155,7 @@ window.loadIncomingEmployeeById = async function(id) {
         desigSelectEl.addEventListener('change', () => {
           updateAllAnalysisTables();
           updateRequestedWorkplacesOutgoingStats();
+          updateTransferBoardDecisionStats();
         });
       }
 
@@ -3155,6 +3357,8 @@ window.loadIncomingEmployeeById = async function(id) {
               updateOutgoingCurrentWpRequestsList(w.name);
             } else if (['reqWorkPlace1', 'reqWorkPlace2', 'reqWorkPlace3'].includes(activeInputForInstituteInsert.id)) {
               updateRequestedWorkplacesOutgoingStats();
+            } else if (activeInputForInstituteInsert.id === 'transferBoardDecision') {
+              updateTransferBoardDecisionStats();
             }
           } else {
             const curInput = document.getElementById('currentWorkPlace');
@@ -3253,7 +3457,14 @@ window.loadIncomingEmployeeById = async function(id) {
 
       document.getElementById('indexNo').value = rec.indexNo || '01';
       document.getElementById('name').value = rec.name || '';
-      document.getElementById('designation').value = rec.designation || '';
+      const desigEl = document.getElementById('designation');
+      if (rec.designation && !Array.from(desigEl.options).some(opt => opt.value === rec.designation)) {
+        const tmpOpt = document.createElement('option');
+        tmpOpt.value = rec.designation;
+        tmpOpt.textContent = rec.designation;
+        desigEl.appendChild(tmpOpt);
+      }
+      desigEl.value = rec.designation || '';
       document.getElementById('idNumber').value = rec.idNumber || '';
       document.getElementById('currentWorkPlace').value = rec.currentWorkPlace || '';
       document.getElementById('address').value = rec.address || '';
@@ -3294,6 +3505,7 @@ window.loadIncomingEmployeeById = async function(id) {
       updateIncomingRequestsList(rec.currentWorkPlace || '');
       updateOutgoingCurrentWpRequestsList(rec.currentWorkPlace || '');
       updateRequestedWorkplacesOutgoingStats();
+      updateTransferBoardDecisionStats();
     }
 
     // Global reference for previously entered employee
@@ -3362,6 +3574,7 @@ window.loadIncomingEmployeeById = async function(id) {
       updateIncomingRequestsList('');
       updateOutgoingCurrentWpRequestsList('');
       updateRequestedWorkplacesOutgoingStats();
+      updateTransferBoardDecisionStats();
     }
 
     function getFormData() {
@@ -3455,6 +3668,7 @@ window.loadIncomingEmployeeById = async function(id) {
       updateIncomingRequestsList(data.currentWorkPlace);
       updateOutgoingCurrentWpRequestsList(data.currentWorkPlace);
       updateRequestedWorkplacesOutgoingStats();
+      updateTransferBoardDecisionStats();
     }
 
     async function editRecord() {

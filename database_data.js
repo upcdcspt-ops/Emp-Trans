@@ -1,5 +1,5 @@
 window.INITIAL_DATABASE_DATA = {
-  "exportedAt": "2026-12-10T04:28:51.911Z",
+  "exportedAt": "2026-12-10T07:07:30.294Z",
   "version": "2027.1",
   "EmployeeTransfers": [
     {
@@ -65,7 +65,7 @@ window.INITIAL_DATABASE_DATA = {
       "reqWorkPlace2": "අභ්‍යන්තර විගණන දෙපාර්තමේන්තුව",
       "reqWorkPlace3": "ඌව පළාත් පාලන දෙපාර්තමේන්තුව",
       "otherDetail": "",
-      "transferBoardDecision": "ඌව පළාත් පාලන දෙපාර්තමේන්තුව",
+      "transferBoardDecision": "අභ්‍යන්තර විගණන දෙපාර්තමේන්තුව",
       "id": 3
     },
     {
@@ -109,7 +109,7 @@ window.INITIAL_DATABASE_DATA = {
       "reqWorkPlace2": "ඌව පළාත් අධ්‍යාපන අමාත්‍යාංශය",
       "reqWorkPlace3": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
       "otherDetail": "අභ්‍යන්තර විගණන දෙපාර්තමේන්තුවේ වසර 7කි.",
-      "transferBoardDecision": "ඌව පළාත් අධ්‍යාපන අමාත්‍යාංශය",
+      "transferBoardDecision": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
       "id": 5
     },
     {
@@ -131,7 +131,7 @@ window.INITIAL_DATABASE_DATA = {
       "reqWorkPlace2": "ඌව පළාත් ආදායම් දෙපාර්තමේන්තුව",
       "reqWorkPlace3": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
       "otherDetail": "",
-      "transferBoardDecision": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
+      "transferBoardDecision": "",
       "id": 6
     },
     {
@@ -153,7 +153,7 @@ window.INITIAL_DATABASE_DATA = {
       "reqWorkPlace2": "ඌව පළාත් මාර්ග සංවර්ධන දෙපාර්තමේන්තුව",
       "reqWorkPlace3": "ඌව පළාත් අධ්‍යාපන දෙපාර්තමේන්තුව",
       "otherDetail": "",
-      "transferBoardDecision": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
+      "transferBoardDecision": "",
       "id": 7
     },
     {
@@ -175,7 +175,7 @@ window.INITIAL_DATABASE_DATA = {
       "reqWorkPlace2": "පශු වෛද්‍ය කාර්යාලය - වැලිමඩ",
       "reqWorkPlace3": "කොට්ඨාස අධ්‍යාපන කාර්යාලය - වැලිමඩ",
       "otherDetail": "",
-      "transferBoardDecision": "කලාප අධ්‍යාපන කාර්යාලය - වැලිමඩ",
+      "transferBoardDecision": "",
       "id": 8
     },
     {
