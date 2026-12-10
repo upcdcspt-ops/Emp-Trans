@@ -3230,14 +3230,16 @@ window.loadIncomingEmployeeById = async function(id) {
       }
 
       filtered.forEach(rec => {
+        const signStyles = getIndexSignStyles(rec.indexNo);
+        const idxDisplay = (rec.indexNo !== undefined && rec.indexNo !== null && String(rec.indexNo).trim() !== '') ? String(rec.indexNo).trim() : '-';
         const row = document.createElement('div');
-        row.className = 'p-3 hover:bg-amber-50/80 hover:text-amber-900 cursor-pointer transition flex items-center justify-between';
+        row.className = `p-3 hover:brightness-95 cursor-pointer transition flex items-center justify-between border-b border-slate-100 ${signStyles.cardClass}`;
         row.innerHTML = `
           <div>
             <div class="font-black text-slate-800">${rec.name}</div>
             <div class="text-[10px] text-slate-500 font-bold">තනතුර: ${rec.designation || '-'} | සේවා ස්ථානය: ${rec.currentWorkPlace || '-'}</div>
           </div>
-          <span class="bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-lg text-[10px] font-black">#${rec.indexNo}</span>
+          <span class="font-mono border px-2.5 py-1 rounded-lg text-[10px] font-black shrink-0 ${signStyles.badgeClass}">#${idxDisplay}</span>
         `;
         row.addEventListener('click', () => loadRecordIntoForm(rec));
         resultsDiv.appendChild(row);
