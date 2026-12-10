@@ -3111,11 +3111,15 @@ window.loadIncomingEmployeeById = async function(id) {
           const idxStr = (emp.indexNo !== undefined && emp.indexNo !== null && String(emp.indexNo).trim() !== '') ? String(emp.indexNo).trim() : '-';
           const desigStr = emp.designation || 'තනතුර නොදන්වා ඇත';
           const nameStr = emp.name || 'නම සඳහන් කර නැත';
+          const wpStr = (emp.currentWorkPlace || '').trim() || 'සේවා ස්ථානය නොදන්වා ඇත';
           return `
-            <span class="inline-flex flex-wrap items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer transition ${sign.cardClass}" onclick="loadIncomingEmployeeById(${emp.id})" title="${nameStr} - ක්ලික් කර පෝරමයට ලබාගන්න (Click to Load)">
+            <span class="inline-flex flex-wrap items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer transition ${sign.cardClass}" onclick="loadIncomingEmployeeById(${emp.id})" title="${nameStr} (${desigStr}) - ${wpStr} - ක්ලික් කර පෝරමයට ලබාගන්න (Click to Load)">
               <span class="font-mono font-black px-1 py-0.5 rounded border ${sign.badgeClass}">#${idxStr}</span>
-              <span class="text-slate-900 dark:text-white font-black">${desigStr}</span>
-              <span class="text-slate-400 font-normal">(${nameStr})</span>
+              <span class="text-slate-900 dark:text-white font-black">${nameStr}</span>
+              <span class="text-slate-400 font-normal">|</span>
+              <span class="text-slate-800 dark:text-slate-200 font-semibold">${desigStr}</span>
+              <span class="text-slate-400 font-normal">|</span>
+              <span class="text-slate-600 dark:text-slate-300 font-semibold">${wpStr}</span>
             </span>
           `;
         }).join(' ');
@@ -3197,6 +3201,7 @@ window.loadIncomingEmployeeById = async function(id) {
         let leavingCount = 0;
         let assignedCount = 0;
         let alreadyAssignedHere = false;
+        const assignedStaffList = [];
 
         allRecords.forEach(emp => {
           if (targetDesig && emp.designation) {
@@ -3210,6 +3215,7 @@ window.loadIncomingEmployeeById = async function(id) {
           }
           if ((emp.transferBoardDecision || '').trim().toLowerCase() === lowerWp) {
             assignedCount++;
+            assignedStaffList.push(emp);
             if (selectedRecordId && emp.id === selectedRecordId) {
               alreadyAssignedHere = true;
             }
@@ -3256,6 +3262,30 @@ window.loadIncomingEmployeeById = async function(id) {
           detailNote = `${reason} — අනුයුක්ත කළහොත් Exceed වේ`;
         }
 
+        const assignedDetailsHtml = assignedStaffList.length > 0 ? `
+          <div class="mt-1 pt-1.5 border-t border-slate-300/60 dark:border-slate-700/70 space-y-1">
+            <div class="text-[9px] font-black uppercase tracking-wide text-slate-600 dark:text-slate-300">
+              දැනටමත් අනුයුක්ත කළ අය (Already Assigned):
+            </div>
+            <div class="flex flex-col gap-1">
+              ${assignedStaffList.map(emp => {
+                const sign = getIndexSignStyles(emp.indexNo);
+                const idxStr = (emp.indexNo !== undefined && emp.indexNo !== null && String(emp.indexNo).trim() !== '') ? String(emp.indexNo).trim() : '-';
+                const nameStr = emp.name || 'නම සඳහන් කර නැත';
+                const wpStr = (emp.currentWorkPlace || '').trim() || 'සේවා ස්ථානය නොදන්වා ඇත';
+                return `
+                  <div class="flex flex-wrap items-center gap-1 px-2 py-1 rounded-lg border text-[10px] shadow-xs ${sign.cardClass}" onclick="event.stopPropagation(); loadIncomingEmployeeById(${emp.id})" title="ක්ලික් කර මෙම නිලධාරියාගේ විස්තර පෝරමයට ලබාගන්න (Click to Load)">
+                    <span class="font-mono font-black px-1 py-0.5 rounded border ${sign.badgeClass}">#${idxStr}</span>
+                    <span class="font-black text-slate-900 dark:text-white">${nameStr}</span>
+                    <span class="text-slate-400 font-normal">|</span>
+                    <span class="font-semibold text-slate-700 dark:text-slate-200">${wpStr}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : '';
+
         return `
           <div class="rounded-xl border-2 p-2.5 flex flex-col justify-between gap-1.5 transition cursor-pointer hover:brightness-95 ${cardTheme}" onclick="applyBoardDecisionFromEligibility(${pref.num})" title="ක්ලික් කර මණ්ඩල තීරණය ලෙස ඇතුළත් කරන්න (Click to set as Board Decision)">
             <div class="flex items-center justify-between gap-1">
@@ -3264,6 +3294,7 @@ window.loadIncomingEmployeeById = async function(id) {
             </div>
             <div class="font-black text-slate-900 dark:text-white text-[11px] leading-snug break-words">${pref.wp}</div>
             <div class="text-[10px] font-bold ${canAssign ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-800 dark:text-red-300'}">${detailNote}</div>
+            ${assignedDetailsHtml}
           </div>
         `;
       }).join('');
