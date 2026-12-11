@@ -2456,6 +2456,32 @@
       return false;
     }
 
+    function createAlreadyAssignedNoticeRow(alreadyAssignedCount, workplaceLabel, allAssigned = false) {
+      const safeWp = String(workplaceLabel || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+      const tr = document.createElement('tr');
+      tr.className = 'bg-emerald-50/90 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-800/60';
+      if (allAssigned) {
+        tr.innerHTML = `
+          <td colspan="6" class="p-6 text-center text-emerald-800 dark:text-emerald-300 font-bold">
+            ✓ "${safeWp}" සේවා ස්ථානය වෙත ඉල්ලුම් කළ සියලුම නිලධාරීන් (${alreadyAssignedCount} දෙනෙකු) හට දැනටමත් ස්ථාන මාරු මණ්ඩල තීරණයක් මඟින් ස්ථාන ලබා දී ඇත.
+            <br><span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">(All ${alreadyAssignedCount} matching applicant${alreadyAssignedCount === 1 ? ' has' : 's have'} already been assigned to an office via a Transfer Board Decision — details omitted)</span>
+          </td>
+        `;
+      } else {
+        tr.innerHTML = `
+          <td colspan="6" class="px-4 py-2.5 text-center text-xs font-bold text-emerald-800 dark:text-emerald-300">
+            ✓ "${safeWp}" සේවා ස්ථානයට ඉල්ලුම් කළ තවත් නිලධාරීන් ${alreadyAssignedCount} දෙනෙකුට දැනටමත් ස්ථාන මාරු මණ්ඩල තීරණයක් මඟින් ස්ථාන ලබා දී ඇත.
+            <span class="block text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">(${alreadyAssignedCount} additional applicant${alreadyAssignedCount === 1 ? ' has' : 's have'} already been assigned to an office via a Transfer Board Decision — details omitted)</span>
+          </td>
+        `;
+      }
+      return tr;
+    }
+
     async function updateIncomingRequestsList(workplaceName, designationName) {
       const targetWp = (workplaceName !== undefined ? workplaceName : (document.getElementById('currentWorkPlace') ? document.getElementById('currentWorkPlace').value : '')).trim();
       const targetDesig = (designationName !== undefined ? designationName : (document.getElementById('designation') ? document.getElementById('designation').value : '')).trim();
@@ -2499,6 +2525,7 @@
 
       const lowerTarget = targetWp.toLowerCase();
       const matchingEmployees = [];
+      let alreadyAssignedCount = 0;
 
       allRecords.forEach(emp => {
         // If current record is loaded in form, skip self
@@ -2519,6 +2546,11 @@
         if (req3 === lowerTarget) choices.push('3rd Choice');
 
         if (choices.length > 0) {
+          // Do not show details of applicants already assigned via a transfer board decision
+          if ((emp.transferBoardDecision || '').trim() !== '') {
+            alreadyAssignedCount++;
+            return;
+          }
           matchingEmployees.push({
             id: emp.id,
             indexNo: emp.indexNo || '-',
@@ -2533,23 +2565,30 @@
       currentIncomingCandidates = matchingEmployees;
 
       if (countBadge) {
-        countBadge.textContent = `${matchingEmployees.length} Request${matchingEmployees.length === 1 ? '' : 's'}`;
+        countBadge.textContent = `${matchingEmployees.length} Request${matchingEmployees.length === 1 ? '' : 's'}${alreadyAssignedCount > 0 ? ` (${alreadyAssignedCount} Already Assigned)` : ''}`;
       }
 
       tbody.innerHTML = '';
       if (matchingEmployees.length === 0) {
-        const desigNote = targetDesig ? ` සහ "${targetDesig}" තනතුරට අදාළව` : '';
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="p-6 text-center text-slate-400 font-bold italic">
-              "${targetWp}" සේවා ස්ථානය වෙත${desigNote} පැමිණීමට මෙතෙක් කිසිදු සේවකයෙකු ඉල්ලුම් කර නොමැත.
-              <br><span class="text-[11px] text-slate-400">(No matching employee ${targetDesig ? 'with designation ' + targetDesig : ''} has requested to transfer into this workplace yet)</span>
-            </td>
-          </tr>
-        `;
+        if (alreadyAssignedCount > 0) {
+          tbody.appendChild(createAlreadyAssignedNoticeRow(alreadyAssignedCount, targetWp, true));
+        } else {
+          const desigNote = targetDesig ? ` සහ "${targetDesig}" තනතුරට අදාළව` : '';
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="p-6 text-center text-slate-400 font-bold italic">
+                "${targetWp}" සේවා ස්ථානය වෙත${desigNote} පැමිණීමට මෙතෙක් කිසිදු සේවකයෙකු ඉල්ලුම් කර නොමැත.
+                <br><span class="text-[11px] text-slate-400">(No matching employee ${targetDesig ? 'with designation ' + targetDesig : ''} has requested to transfer into this workplace yet)</span>
+              </td>
+            </tr>
+          `;
+        }
         activeChainCandidate = null;
         await updateChainRequestsList(null);
       } else {
+        if (alreadyAssignedCount > 0) {
+          tbody.appendChild(createAlreadyAssignedNoticeRow(alreadyAssignedCount, targetWp, false));
+        }
         // If previous active candidate is still in matching list, retain them; otherwise select the first
         let candidateToSelect = null;
         if (activeChainCandidate) {
@@ -2711,6 +2750,7 @@
 
       const lowerVacantWp = vacantWp.toLowerCase();
       const chainMatches = [];
+      let alreadyAssignedCount = 0;
 
       allRecords.forEach(emp => {
         // Exclude the form's loaded employee
@@ -2733,6 +2773,11 @@
         if (req3 === lowerVacantWp) choices.push('3rd Choice');
 
         if (choices.length > 0) {
+          // Do not show details of applicants already assigned via a transfer board decision
+          if ((emp.transferBoardDecision || '').trim() !== '') {
+            alreadyAssignedCount++;
+            return;
+          }
           chainMatches.push({
             id: emp.id,
             indexNo: emp.indexNo || '-',
@@ -2745,21 +2790,28 @@
       });
 
       if (countBadge) {
-        countBadge.textContent = `${chainMatches.length} Request${chainMatches.length === 1 ? '' : 's'}`;
+        countBadge.textContent = `${chainMatches.length} Request${chainMatches.length === 1 ? '' : 's'}${alreadyAssignedCount > 0 ? ` (${alreadyAssignedCount} Already Assigned)` : ''}`;
       }
 
       tbody.innerHTML = '';
       if (chainMatches.length === 0) {
-        const desigNote = targetDesig ? ` සහ "${targetDesig}" තනතුරට අදාළව` : '';
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="p-6 text-center text-slate-400 font-bold italic">
-              "${vacantWp}" පුරප්පාඩු වන සේවා ස්ථානය වෙත${desigNote} පැමිණීමට මෙතෙක් කිසිදු සේවකයෙකු ඉල්ලුම් කර නොමැත.
-              <br><span class="text-[11px] text-slate-400">(No matching employee ${targetDesig ? 'with designation ' + targetDesig : ''} has requested to transfer into this vacated workplace yet)</span>
-            </td>
-          </tr>
-        `;
+        if (alreadyAssignedCount > 0) {
+          tbody.appendChild(createAlreadyAssignedNoticeRow(alreadyAssignedCount, vacantWp, true));
+        } else {
+          const desigNote = targetDesig ? ` සහ "${targetDesig}" තනතුරට අදාළව` : '';
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="p-6 text-center text-slate-400 font-bold italic">
+                "${vacantWp}" පුරප්පාඩු වන සේවා ස්ථානය වෙත${desigNote} පැමිණීමට මෙතෙක් කිසිදු සේවකයෙකු ඉල්ලුම් කර නොමැත.
+                <br><span class="text-[11px] text-slate-400">(No matching employee ${targetDesig ? 'with designation ' + targetDesig : ''} has requested to transfer into this vacated workplace yet)</span>
+              </td>
+            </tr>
+          `;
+        }
       } else {
+        if (alreadyAssignedCount > 0) {
+          tbody.appendChild(createAlreadyAssignedNoticeRow(alreadyAssignedCount, vacantWp, false));
+        }
         chainMatches.forEach((emp, index) => {
           let choiceBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
           if (emp.choice.includes('1st')) {
