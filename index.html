@@ -746,6 +746,21 @@
           </div>
         </div>
 
+        <!-- Pending Board Decision List (Index No, Name, Workplace) -->
+        <div class="bg-amber-50/60 dark:bg-slate-800/60 border border-amber-200/80 dark:border-slate-700 rounded-xl p-3 shadow-sm mb-3">
+          <div class="flex items-center justify-between mb-2 gap-2">
+            <span class="text-[11px] font-black text-amber-900 dark:text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              තීරණ නොලැබූ අය (Pending Decisions)
+            </span>
+            <span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-black shrink-0" id="statPendingBoardDecisionCount">0 Pending</span>
+          </div>
+
+          <div id="statPendingBoardDecisionList" class="divide-y divide-amber-200/60 dark:divide-slate-700 max-h-56 overflow-y-auto text-xs pr-1 space-y-1">
+            <!-- Dynamically populated employees without board decision -->
+          </div>
+        </div>
+
         <button id="btnCurrentWorkplacesList" class="btn-action-glow w-full bg-gradient-to-r from-slate-900 to-brand-950 hover:from-slate-800 hover:to-brand-900 text-white font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md">
           <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
           Current Work Places List (සේවා ස්ථාන සාරාංශය)
@@ -2329,9 +2344,52 @@
       // 1. Total applications entered
       document.getElementById('statTotalEmployees').textContent = totalEmp;
       
-      // 3. Applications with board decision given
+      // 3. Applications with board decision given & pending list
       const decidedCount = allTransfers.filter(r => r.transferBoardDecision && r.transferBoardDecision.trim() !== '').length;
       document.getElementById('statDecidedTransfers').textContent = decidedCount;
+
+      const pendingTransfers = allTransfers.filter(r => !r.transferBoardDecision || r.transferBoardDecision.trim() === '');
+      const pendingBadge = document.getElementById('statPendingBoardDecisionCount');
+      const pendingListEl = document.getElementById('statPendingBoardDecisionList');
+      if (pendingBadge) {
+        pendingBadge.textContent = `${pendingTransfers.length} Pending`;
+      }
+      if (pendingListEl) {
+        pendingListEl.innerHTML = '';
+        if (pendingTransfers.length === 0) {
+          pendingListEl.innerHTML = '<div class="py-2.5 text-center text-emerald-700 dark:text-emerald-400 font-bold text-[11px]">සියලුම ඉල්ලුම්පත් සඳහා මණ්ඩල තීරණ ලැබී ඇත! (All decided)</div>';
+        } else {
+          pendingTransfers.forEach(emp => {
+            const signStyles = typeof getIndexSignStyles === 'function'
+              ? getIndexSignStyles(emp.indexNo)
+              : { isNegative: false, badgeClass: 'index-neutral-badge', cardClass: 'bg-white border-slate-200' };
+            const idxDisplay = (emp.indexNo !== undefined && emp.indexNo !== null && String(emp.indexNo).trim() !== '') ? String(emp.indexNo).trim() : '-';
+            const empName = emp.name || 'නම සඳහන් කර නැත';
+            const empWp = (emp.currentWorkPlace || '').trim() || 'සේවා ස්ථානය නොදන්වා ඇත';
+
+            const item = document.createElement('div');
+            item.className = `p-2 rounded-lg border cursor-pointer transition flex items-start justify-between gap-2 ${
+              signStyles.isNegative
+                ? 'negative-index-box'
+                : 'bg-white/90 dark:bg-slate-900/70 border-slate-200/80 dark:border-slate-700 hover:bg-amber-100/60 dark:hover:bg-slate-800'
+            }`;
+            item.title = `${empName} (${empWp}) - ක්ලික් කර පෝරමයට ලබාගන්න (Click to Load)`;
+            item.onclick = () => {
+              if (typeof loadIncomingEmployeeById === 'function') {
+                loadIncomingEmployeeById(emp.id);
+              }
+            };
+            item.innerHTML = `
+              <div class="min-w-0 flex-1">
+                <div class="font-black text-slate-800 dark:text-white text-[11px] truncate">${empName}</div>
+                <div class="text-[10px] text-slate-600 dark:text-slate-300 font-semibold truncate" title="${empWp}">${empWp}</div>
+              </div>
+              <span class="font-mono font-black px-1.5 py-0.5 rounded border text-[10px] shrink-0 ${signStyles.badgeClass}">#${idxDisplay}</span>
+            `;
+            pendingListEl.appendChild(item);
+          });
+        }
+      }
 
       document.getElementById('instituteCountBadge').textContent = `${totalWork} Places`;
 
