@@ -746,7 +746,7 @@
           </div>
         </div>
 
-        <!-- Pending Board Decision List (Index No, Name, Workplace) -->
+        <!-- Pending Board Decision List (Index No, Name, Designation, Workplace) -->
         <div class="bg-amber-50/60 dark:bg-slate-800/60 border border-amber-200/80 dark:border-slate-700 rounded-xl p-3 shadow-sm mb-3">
           <div class="flex items-center justify-between mb-2 gap-2">
             <span class="text-[11px] font-black text-amber-900 dark:text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
@@ -2363,9 +2363,20 @@
             const signStyles = typeof getIndexSignStyles === 'function'
               ? getIndexSignStyles(emp.indexNo)
               : { isNegative: false, badgeClass: 'index-neutral-badge', cardClass: 'bg-white border-slate-200' };
+            const esc = (v) => String(v ?? '')
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
             const idxDisplay = (emp.indexNo !== undefined && emp.indexNo !== null && String(emp.indexNo).trim() !== '') ? String(emp.indexNo).trim() : '-';
-            const empName = emp.name || 'නම සඳහන් කර නැත';
+            const empName = (emp.name || '').trim() || 'නම සඳහන් කර නැත';
+            const empDesig = (emp.designation || '').trim() || 'තනතුර නොදන්වා ඇත';
             const empWp = (emp.currentWorkPlace || '').trim() || 'සේවා ස්ථානය නොදන්වා ඇත';
+
+            const safeIdx = esc(idxDisplay);
+            const safeName = esc(empName);
+            const safeDesig = esc(empDesig);
+            const safeWp = esc(empWp);
 
             const item = document.createElement('div');
             item.className = `p-2 rounded-lg border cursor-pointer transition flex items-start justify-between gap-2 ${
@@ -2373,18 +2384,19 @@
                 ? 'negative-index-box'
                 : 'bg-white/90 dark:bg-slate-900/70 border-slate-200/80 dark:border-slate-700 hover:bg-amber-100/60 dark:hover:bg-slate-800'
             }`;
-            item.title = `${empName} (${empWp}) - ක්ලික් කර පෝරමයට ලබාගන්න (Click to Load)`;
+            item.title = `${empName} | ${empDesig} | ${empWp} - ක්ලික් කර පෝරමයට ලබාගන්න (Click to Load)`;
             item.onclick = () => {
               if (typeof loadIncomingEmployeeById === 'function') {
                 loadIncomingEmployeeById(emp.id);
               }
             };
             item.innerHTML = `
-              <div class="min-w-0 flex-1">
-                <div class="font-black text-slate-800 dark:text-white text-[11px] truncate">${empName}</div>
-                <div class="text-[10px] text-slate-600 dark:text-slate-300 font-semibold truncate" title="${empWp}">${empWp}</div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="font-black text-slate-800 dark:text-white text-[11px] truncate" title="${safeName}">${safeName}</div>
+                <div class="text-[10px] text-indigo-700 dark:text-indigo-300 font-bold truncate" title="${safeDesig}">${safeDesig}</div>
+                <div class="text-[10px] text-slate-600 dark:text-slate-300 font-semibold truncate" title="${safeWp}">${safeWp}</div>
               </div>
-              <span class="font-mono font-black px-1.5 py-0.5 rounded border text-[10px] shrink-0 ${signStyles.badgeClass}">#${idxDisplay}</span>
+              <span class="font-mono font-black px-1.5 py-0.5 rounded border text-[10px] shrink-0 ${signStyles.badgeClass}">#${safeIdx}</span>
             `;
             pendingListEl.appendChild(item);
           });
