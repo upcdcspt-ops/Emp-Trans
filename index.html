@@ -761,24 +761,33 @@
           </div>
         </div>
 
-        <!-- Workplaces with Vacancies Only (පුරප්පාඩු ඇති සේවා ස්ථාන) -->
+        <!-- Workplaces with Vacancies Only (පුරප්පාඩු ඇති සේවා ස්ථාන - Form Designation Filtered) -->
         <div class="bg-rose-50/60 dark:bg-slate-800/60 border border-rose-200/80 dark:border-slate-700 rounded-xl p-3 shadow-sm mb-3">
-          <div class="flex items-center justify-between mb-2 gap-2">
+          <div class="flex items-center justify-between mb-1.5 gap-2">
             <span class="text-[11px] font-black text-rose-900 dark:text-rose-300 uppercase tracking-wide flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
               පුරප්පාඩු ඇති සේවා ස්ථාන (Vacancies Only)
             </span>
             <span class="text-[10px] bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full font-black shrink-0" id="statVacancyWorkplacesCount">0 Places</span>
           </div>
+          <div class="mb-2 flex items-center justify-between gap-1.5 bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 rounded-lg px-2 py-1 text-[10px] font-bold text-indigo-800 dark:text-indigo-200">
+            <span class="shrink-0">තනතුර (Form Designation):</span>
+            <span id="statVacancyDesigBadge" class="font-black truncate text-right">සියල්ල — තනතුර තෝරා නැත (All)</span>
+          </div>
 
-          <!-- Option to Add Workplace & Number of Vacancies in Cadre -->
+          <!-- Option to Add Workplace, Designation & Number of Vacancies in Cadre -->
           <div class="bg-white/90 dark:bg-slate-900/70 border border-rose-200/80 dark:border-slate-700 rounded-lg p-2 mb-2 space-y-1.5">
             <div class="text-[10px] font-black text-slate-600 dark:text-slate-300">
-              සේවා ස්ථානය හා අනුමත සේවක පුරප්පාඩු ගණන එක් කරන්න (Add Workplace &amp; Vacancies in Cadre)
+              සේවා ස්ථානය, තනතුර හා පුරප්පාඩු ගණන (Add Workplace, Designation &amp; Cadre Vacancies)
             </div>
             <div class="relative workplace-combobox-wrapper" data-field="newVacancyWorkplaceName">
               <input type="text" id="newVacancyWorkplaceName" autocomplete="off" placeholder="සේවා ස්ථානයේ නම (Workplace Name)..." class="w-full text-[11px] px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white dark:bg-slate-900 dark:text-white font-semibold">
               <div class="combobox-dropdown hidden absolute z-30 left-0 right-0 mt-1 max-h-36 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100 text-xs"></div>
+            </div>
+            <div>
+              <select id="newVacancyDesignation" class="w-full text-[11px] px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white dark:bg-slate-900 dark:text-white font-semibold">
+                <option value="">-- තනතුර තෝරන්න (Select Designation) --</option>
+              </select>
             </div>
             <div class="flex items-center gap-1.5">
               <input type="number" id="newVacancyCount" min="1" step="1" placeholder="පුරප්පාඩු ගණන (Vacancies in Cadre)" class="w-full text-[11px] px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white dark:bg-slate-900 dark:text-white font-bold">
@@ -2215,6 +2224,13 @@
       MaritalStatuses: '++id, status',
       WorkplaceVacancies: '++id, &workplaceName, vacancies'
     });
+    db.version(3).stores({
+      EmployeeTransfers: '++id, indexNo, name, designation, idNumber, currentWorkPlace, address, age, maritalStatus, prevWorkPlace1, yearsInPrev1, prevWorkPlace2, yearsInPrev2, prevWorkPlace3, yearsInPrev3, reqWorkPlace1, reqWorkPlace2, reqWorkPlace3, otherDetail, transferBoardDecision',
+      Workplaces: '++id, &name',
+      Designations: '++id, &name, grade',
+      MaritalStatuses: '++id, status',
+      WorkplaceVacancies: '++id, workplaceName, designation, vacancies'
+    });
 
     // Global in-memory lists for fast lookup
     let cachedWorkplaces = [];
@@ -2367,17 +2383,31 @@
         ]);
       }
 
-      // Populate Designation dropdown in main form
-      const desigSelect = document.getElementById('designation');
-      const curSelected = desigSelect.value;
-      desigSelect.innerHTML = '<option value="">-- තෝරන්න (Select Designation) --</option>';
-      cachedDesignations.forEach(d => {
-        const opt = document.createElement('option');
-        opt.value = d.name;
-        opt.textContent = d.grade ? `${d.name} (${d.grade})` : d.name;
-        desigSelect.appendChild(opt);
+      // Populate Designation dropdowns in main form & Vacancy Add panel
+      ['designation', 'newVacancyDesignation'].forEach(selectId => {
+        const selEl = document.getElementById(selectId);
+        if (!selEl) return;
+        const curVal = selEl.value;
+        selEl.innerHTML = selectId === 'designation'
+          ? '<option value="">-- තෝරන්න (Select Designation) --</option>'
+          : '<option value="">-- තනතුර තෝරන්න (Select Designation) --</option>';
+        cachedDesignations.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.name;
+          opt.textContent = d.grade ? `${d.name} (${d.grade})` : d.name;
+          selEl.appendChild(opt);
+        });
+        if (curVal) {
+          if (!Array.from(selEl.options).some(opt => opt.value === curVal)) {
+            const tmpOpt = document.createElement('option');
+            tmpOpt.value = curVal;
+            tmpOpt.textContent = curVal;
+            selEl.appendChild(tmpOpt);
+          }
+          selEl.value = curVal;
+        }
       });
-      if (curSelected) desigSelect.value = curSelected;
+      syncVacancyAddDesignationFromForm(false);
 
       // Populate Institute Search Results list
       renderInstituteSearchResults('');
@@ -2484,7 +2514,80 @@
         });
       }
 
-      // 4. Workplaces with Vacancies Only (Transfer vacancies + Manually added vacancies)
+      // 4. Workplaces with Vacancies Only (Filtered to currently loaded form designation)
+      await updateVacancyWorkplacesList(allTransfers);
+    }
+
+    function syncVacancyAddDesignationFromForm(forceOverwrite = true) {
+      const formDesigEl = document.getElementById('designation');
+      const vacDesigEl = document.getElementById('newVacancyDesignation');
+      if (!formDesigEl || !vacDesigEl) return;
+      const formVal = formDesigEl.value.trim();
+      if (!forceOverwrite && vacDesigEl.value.trim()) return;
+      if (formVal && !Array.from(vacDesigEl.options).some(opt => opt.value === formVal)) {
+        const tmpOpt = document.createElement('option');
+        tmpOpt.value = formVal;
+        tmpOpt.textContent = formVal;
+        vacDesigEl.appendChild(tmpOpt);
+      }
+      vacDesigEl.value = formVal;
+    }
+
+    function getDesignationPrefixBase(desig) {
+      if (!desig) return '';
+      let cleaned = String(desig).replace(/\(.*?\)/g, ' ');
+      cleaned = cleaned.replace(/[-–—/]+/g, ' ');
+      cleaned = cleaned.replace(/\b(grade|class|gr|cls|i{1,3}|iv|v|vi{0,3}|\d+)\b/gi, ' ');
+      cleaned = cleaned.replace(/(විශේෂ\s*ශ්‍රේණිය|විශේෂ|ශ්‍රේණිය|පන්තිය|අධි\s*ශ්‍රේණිය)/gi, ' ');
+      return cleaned.replace(/[.\s,;:|]+$/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function normalizeSinhalaVowelsForPrefix(str) {
+      return (str || '').replace(/\u0dd3/g, '\u0dd2').replace(/\u0dd6/g, '\u0dd4');
+    }
+
+    function designationStartsMatch(loadedDesig, candidateDesig) {
+      const aRaw = (loadedDesig || '').trim().toLowerCase();
+      const bRaw = (candidateDesig || '').trim().toLowerCase();
+      if (!aRaw) return true;
+      if (!bRaw) return false;
+      if (aRaw === bRaw || bRaw.startsWith(aRaw)) return true;
+
+      const aBase = getDesignationPrefixBase(aRaw);
+      if (!aBase) return false;
+      if (bRaw.startsWith(aBase)) return true;
+
+      const bNorm = normalizeSinhalaVowelsForPrefix(bRaw);
+      const aBaseNorm = normalizeSinhalaVowelsForPrefix(aBase);
+      return bNorm.startsWith(aBaseNorm);
+    }
+
+    async function updateVacancyWorkplacesList(allTransfersArg) {
+      const desigEl = document.getElementById('designation');
+      const targetDesig = desigEl ? desigEl.value.trim() : '';
+      const targetLowerDesig = targetDesig.toLowerCase();
+      const targetPrefixBase = getDesignationPrefixBase(targetDesig) || targetLowerDesig;
+      const desigBadge = document.getElementById('statVacancyDesigBadge');
+
+      if (desigBadge) {
+        if (targetDesig) {
+          desigBadge.textContent = `${targetPrefixBase !== targetLowerDesig ? `${targetPrefixBase}*` : targetDesig}`;
+          desigBadge.title = `තනතුරේ ආරම්භක නමට සමාන (Starts with "${targetPrefixBase}") — Form: ${targetDesig}`;
+        } else {
+          desigBadge.textContent = 'තෝරා නැත — සියල්ල (All Designations)';
+          desigBadge.title = '';
+        }
+      }
+
+      let allTransfers = allTransfersArg;
+      if (!allTransfers) {
+        try {
+          allTransfers = await db.EmployeeTransfers.toArray();
+        } catch (e) {
+          allTransfers = [];
+        }
+      }
+
       let manualVacancyRows = [];
       try {
         manualVacancyRows = await db.WorkplaceVacancies.toArray();
@@ -2503,25 +2606,49 @@
             goingOut: 0,
             boardAssigned: 0,
             manualVacancies: 0,
-            manualId: null
+            manualId: null,
+            manualDesignation: '',
+            designationsSet: new Set()
           });
         }
         return wpVacancyMap.get(key);
       };
 
       manualVacancyRows.forEach(v => {
+        const vDesig = (v.designation || '').trim();
+        if (targetDesig && !designationStartsMatch(targetDesig, vDesig)) {
+          return;
+        }
         const entry = ensureWpEntry(v.workplaceName);
         if (entry) {
-          entry.manualVacancies = Math.max(0, parseInt(v.vacancies, 10) || 0);
-          entry.manualId = v.id;
+          const val = Math.max(0, parseInt(v.vacancies, 10) || 0);
+          entry.manualVacancies += val;
+          if (vDesig) entry.designationsSet.add(vDesig);
+          if (vDesig.toLowerCase() === targetLowerDesig) {
+            entry.manualId = v.id;
+            entry.manualDesignation = vDesig;
+          } else if (!entry.manualId) {
+            entry.manualId = v.id;
+            entry.manualDesignation = vDesig;
+          }
         }
       });
 
       allTransfers.forEach(r => {
+        const rDesig = (r.designation || '').trim();
+        if (targetDesig && !designationStartsMatch(targetDesig, rDesig)) {
+          return;
+        }
         const outEntry = ensureWpEntry(r.currentWorkPlace);
-        if (outEntry) outEntry.goingOut++;
+        if (outEntry) {
+          outEntry.goingOut++;
+          if (rDesig) outEntry.designationsSet.add(rDesig);
+        }
         const inEntry = ensureWpEntry(r.transferBoardDecision);
-        if (inEntry) inEntry.boardAssigned++;
+        if (inEntry) {
+          inEntry.boardAssigned++;
+          if (rDesig) inEntry.designationsSet.add(rDesig);
+        }
       });
 
       cachedVacancyWorkplaces = [];
@@ -2530,7 +2657,8 @@
         if (totalVacancies > 0) {
           cachedVacancyWorkplaces.push({
             ...entry,
-            totalVacancies
+            totalVacancies,
+            designationsSummary: Array.from(entry.designationsSet).join(', ')
           });
         }
       });
@@ -2581,6 +2709,8 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
+      const activeFormDesig = (document.getElementById('designation') ? document.getElementById('designation').value.trim() : '');
+
       filtered.forEach(item => {
         const safeName = esc(item.workplaceName);
         const detailParts = [];
@@ -2590,6 +2720,9 @@
           detailParts.push(`Assigned: ${item.boardAssigned}`);
         }
         const detailText = detailParts.join(' | ');
+        const desigNote = (item.designationsSummary && (!activeFormDesig || item.designationsSet.size > 1 || item.designationsSummary.toLowerCase() !== activeFormDesig.toLowerCase()))
+          ? item.designationsSummary
+          : '';
 
         const row = document.createElement('div');
         row.className = 'p-2 rounded-lg border border-rose-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/70 hover:bg-rose-50/70 dark:hover:bg-slate-800 transition flex items-start justify-between gap-2';
@@ -2598,6 +2731,7 @@
         leftDiv.className = 'min-w-0 flex-1';
         leftDiv.innerHTML = `
           <div class="font-black text-slate-800 dark:text-white text-[11px] truncate" title="${safeName}">${safeName}</div>
+          ${desigNote ? `<div class="text-[10px] text-indigo-700 dark:text-indigo-300 font-bold truncate" title="${esc(desigNote)}">${esc(desigNote)}</div>` : ''}
           ${detailText ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold truncate">${esc(detailText)}</div>` : ''}
         `;
 
@@ -2614,7 +2748,7 @@
         editBtn.className = 'px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 text-slate-600 dark:text-slate-300 hover:text-indigo-700 text-[10px] font-black transition';
         editBtn.title = 'Add or update cadre vacancy count';
         editBtn.textContent = '✎';
-        editBtn.onclick = () => prefillVacancyWorkplaceForm(item.workplaceName, item.manualVacancies);
+        editBtn.onclick = () => prefillVacancyWorkplaceForm(item.workplaceName, item.manualVacancies, item.manualDesignation);
         rightDiv.appendChild(editBtn);
 
         if (item.manualId != null) {
@@ -2633,10 +2767,23 @@
       });
     }
 
-    function prefillVacancyWorkplaceForm(workplaceName, count) {
+    function prefillVacancyWorkplaceForm(workplaceName, count, designation) {
       const wpInp = document.getElementById('newVacancyWorkplaceName');
+      const desigInp = document.getElementById('newVacancyDesignation');
       const cntInp = document.getElementById('newVacancyCount');
+      const formDesig = document.getElementById('designation') ? document.getElementById('designation').value.trim() : '';
+      const targetDesigVal = (designation || formDesig || '').trim();
+
       if (wpInp) wpInp.value = workplaceName || '';
+      if (desigInp) {
+        if (targetDesigVal && !Array.from(desigInp.options).some(opt => opt.value === targetDesigVal)) {
+          const tmpOpt = document.createElement('option');
+          tmpOpt.value = targetDesigVal;
+          tmpOpt.textContent = targetDesigVal;
+          desigInp.appendChild(tmpOpt);
+        }
+        desigInp.value = targetDesigVal;
+      }
       if (cntInp) {
         cntInp.value = count > 0 ? count : '';
         cntInp.focus();
@@ -2645,15 +2792,22 @@
 
     async function addOrUpdateWorkplaceVacancy() {
       const wpInp = document.getElementById('newVacancyWorkplaceName');
+      const desigInp = document.getElementById('newVacancyDesignation');
       const cntInp = document.getElementById('newVacancyCount');
       if (!wpInp || !cntInp) return;
 
       const rawName = wpInp.value.trim();
+      const selectedDesig = desigInp ? desigInp.value.trim() : '';
       const count = parseInt(cntInp.value, 10);
 
       if (!rawName) {
         alert('කරුණාකර සේවා ස්ථානයේ නම ඇතුළත් කරන්න (Please enter a Workplace Name).');
         wpInp.focus();
+        return;
+      }
+      if (!selectedDesig) {
+        alert('කරුණාකර තනතුර තෝරන්න (Please select a Designation).');
+        if (desigInp) desigInp.focus();
         return;
       }
       if (isNaN(count) || count < 1) {
@@ -2675,14 +2829,29 @@
         }
       }
 
+      const targetLowerDesig = selectedDesig.toLowerCase();
+
       const allManual = await db.WorkplaceVacancies.toArray();
-      const existingVac = allManual.find(v => (v.workplaceName || '').trim().toLowerCase() === lower);
+      const existingVac = allManual.find(v => {
+        const sameWp = (v.workplaceName || '').trim().toLowerCase() === lower;
+        if (!sameWp) return false;
+        return (v.designation || '').trim().toLowerCase() === targetLowerDesig;
+      });
+
       if (existingVac) {
-        await db.WorkplaceVacancies.update(existingVac.id, { workplaceName: canonicalName, vacancies: count });
-        showStatus(`Updated vacancies for "${canonicalName}" (${count})`, 'emerald');
+        await db.WorkplaceVacancies.update(existingVac.id, {
+          workplaceName: canonicalName,
+          designation: selectedDesig,
+          vacancies: count
+        });
+        showStatus(`Updated vacancies for "${canonicalName}" (${selectedDesig}): ${count}`, 'emerald');
       } else {
-        await db.WorkplaceVacancies.add({ workplaceName: canonicalName, vacancies: count });
-        showStatus(`Added "${canonicalName}" with ${count} vacanc${count === 1 ? 'y' : 'ies'}`, 'emerald');
+        await db.WorkplaceVacancies.add({
+          workplaceName: canonicalName,
+          designation: selectedDesig,
+          vacancies: count
+        });
+        showStatus(`Added "${canonicalName}" (${selectedDesig}) with ${count} vacanc${count === 1 ? 'y' : 'ies'} in cadre`, 'emerald');
       }
 
       wpInp.value = '';
@@ -2693,7 +2862,7 @@
     async function deleteManualWorkplaceVacancy(id, wpName) {
       if (!confirm(`"${wpName}" සඳහා අතින් එක් කළ පුරප්පාඩු ගණන ඉවත් කිරීමට අවශ්‍යද?`)) return;
       await db.WorkplaceVacancies.delete(id);
-      await updateDashboardCounts();
+      await updateVacancyWorkplacesList();
       showStatus(`Removed added vacancy entry for "${wpName}"`, 'slate');
     }
 
@@ -3795,6 +3964,8 @@ window.loadIncomingEmployeeById = async function(id) {
           updateAllAnalysisTables();
           updateRequestedWorkplacesOutgoingStats();
           updateTransferBoardDecisionStats();
+          syncVacancyAddDesignationFromForm(true);
+          updateVacancyWorkplacesList();
         });
       }
 
@@ -4189,6 +4360,8 @@ window.loadIncomingEmployeeById = async function(id) {
       updateOutgoingCurrentWpRequestsList(rec.currentWorkPlace || '');
       updateRequestedWorkplacesOutgoingStats();
       updateTransferBoardDecisionStats();
+      syncVacancyAddDesignationFromForm(true);
+      updateVacancyWorkplacesList();
     }
 
     // Global reference for previously entered employee
@@ -4268,6 +4441,8 @@ window.loadIncomingEmployeeById = async function(id) {
       updateOutgoingCurrentWpRequestsList('');
       updateRequestedWorkplacesOutgoingStats();
       updateTransferBoardDecisionStats();
+      syncVacancyAddDesignationFromForm(true);
+      updateVacancyWorkplacesList();
     }
 
     function getFormData() {
