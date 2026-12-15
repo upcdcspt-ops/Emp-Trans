@@ -2713,26 +2713,33 @@
 
       filtered.forEach(item => {
         const safeName = esc(item.workplaceName);
-        const detailParts = [];
-        if (item.manualVacancies > 0) detailParts.push(`Cadre Vacancies: ${item.manualVacancies}`);
+        const hasManualCadre = item.manualVacancies > 0;
+        const transferParts = [];
         if (item.goingOut > 0 || item.boardAssigned > 0) {
-          detailParts.push(`Leaving: ${item.goingOut}`);
-          detailParts.push(`Assigned: ${item.boardAssigned}`);
+          transferParts.push(`Leaving: ${item.goingOut}`);
+          transferParts.push(`Assigned: ${item.boardAssigned}`);
         }
-        const detailText = detailParts.join(' | ');
+        const transferText = transferParts.join(' | ');
         const desigNote = (item.designationsSummary && (!activeFormDesig || item.designationsSet.size > 1 || item.designationsSummary.toLowerCase() !== activeFormDesig.toLowerCase()))
           ? item.designationsSummary
           : '';
 
         const row = document.createElement('div');
-        row.className = 'p-2 rounded-lg border border-rose-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/70 hover:bg-rose-50/70 dark:hover:bg-slate-800 transition flex items-start justify-between gap-2';
+        row.className = hasManualCadre
+          ? 'p-2 rounded-lg border-2 border-green-400 dark:border-green-600/80 bg-green-100/90 dark:bg-green-950/60 hover:bg-green-200/70 dark:hover:bg-green-900/70 transition flex items-start justify-between gap-2'
+          : 'p-2 rounded-lg border border-rose-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/70 hover:bg-rose-50/70 dark:hover:bg-slate-800 transition flex items-start justify-between gap-2';
 
         const leftDiv = document.createElement('div');
-        leftDiv.className = 'min-w-0 flex-1';
+        leftDiv.className = 'min-w-0 flex-1 space-y-0.5';
         leftDiv.innerHTML = `
           <div class="font-black text-slate-800 dark:text-white text-[11px] truncate" title="${safeName}">${safeName}</div>
           ${desigNote ? `<div class="text-[10px] text-indigo-700 dark:text-indigo-300 font-bold truncate" title="${esc(desigNote)}">${esc(desigNote)}</div>` : ''}
-          ${detailText ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold truncate">${esc(detailText)}</div>` : ''}
+          ${(hasManualCadre || transferText) ? `
+            <div class="text-[10px] font-semibold flex flex-wrap items-center gap-1">
+              ${hasManualCadre ? `<span class="bg-green-200/90 dark:bg-green-900/80 text-green-900 dark:text-green-100 border border-green-400/70 dark:border-green-700 px-1.5 py-0.5 rounded font-bold">Cadre Vacancies: ${item.manualVacancies}</span>` : ''}
+              ${transferText ? `<span class="text-slate-600 dark:text-slate-300 truncate">${esc(transferText)}</span>` : ''}
+            </div>
+          ` : ''}
         `;
 
         const rightDiv = document.createElement('div');
