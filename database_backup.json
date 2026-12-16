@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-16T04:11:08.313Z",
+  "exportedAt": "2026-12-16T07:04:42.441Z",
   "version": "2027.1",
   "EmployeeTransfers": [
     {
@@ -131,9 +131,10 @@
       "reqWorkPlace1": "ඌව පළාත් අධ්‍යාපන අමාත්‍යාංශය",
       "reqWorkPlace2": "ඌව පළාත් ආදායම් දෙපාර්තමේන්තුව",
       "reqWorkPlace3": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
-      "otherDetail": "",
+      "otherDetail": "ආයතනයේ පැවති පුරප්පාඩුවකට ස්ථාන මාරු කරන ලදී",
       "transferBoardDecision": "",
-      "id": 6
+      "id": 6,
+      "cadreVacancyIdApplied": null
     },
     {
       "indexNo": "02",
@@ -2092,5 +2093,13 @@
       "id": 2
     }
   ],
-  "WorkplaceVacancies": []
+  "WorkplaceVacancies": [
+    {
+      "workplaceName": "ඌව පළාත් ආදායම් දෙපාර්තමේන්තුව",
+      "designation": "කළමනාකරණ සේවා නිලධාරි II",
+      "vacancies": 1,
+      "snapshotAssigned": 0,
+      "id": 9
+    }
+  ]
 }
