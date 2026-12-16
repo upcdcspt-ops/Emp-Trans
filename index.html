@@ -731,18 +731,33 @@
           </div>
         </div>
 
-        <!-- 2. Number of applications entered designation wise (තනතුරු අනුව ඉල්ලුම්පත් ප්‍රමාණය) -->
-        <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3 shadow-sm mb-3">
+        <!-- Over 5 Years (Positive Serial) & Under 5 Years (Negative Serial) -->
+        <div class="grid grid-cols-2 gap-3 text-center text-xs mb-3">
+          <div class="bg-gradient-to-br from-green-50 to-emerald-50/70 dark:from-green-950/50 dark:to-emerald-950/40 border border-green-300/80 dark:border-green-700/70 rounded-xl p-2.5 shadow-sm hover:shadow transition">
+            <span class="block text-xl font-black text-green-700 dark:text-green-300 tracking-tight" id="statOver5Years">0</span>
+            <span class="text-green-900 dark:text-green-200 font-black text-[11px] leading-tight block mt-0.5">Over 5 Years</span>
+            <span class="text-[9px] text-green-700/80 dark:text-green-300/80 font-bold block">වසර 5ට වැඩි (Positive +)</span>
+          </div>
+
+          <div class="bg-gradient-to-br from-red-50 to-rose-50/70 dark:from-red-950/50 dark:to-rose-950/40 border border-red-300/80 dark:border-red-700/70 rounded-xl p-2.5 shadow-sm hover:shadow transition">
+            <span class="block text-xl font-black text-red-700 dark:text-red-300 tracking-tight" id="statUnder5Years">0</span>
+            <span class="text-red-900 dark:text-red-200 font-black text-[11px] leading-tight block mt-0.5">Under 5 Years</span>
+            <span class="text-[9px] text-red-700/80 dark:text-red-300/80 font-bold block">වසර 5ට අඩු (Negative -)</span>
+          </div>
+        </div>
+
+        <!-- 2. Number of applications entered designation wise (තනතුරු අනුව ඉල්ලුම්පත් ප්‍රමාණය - Grouped by initial name) -->
+        <div class="bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700 rounded-xl p-3 shadow-sm mb-3">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-black text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+            <span class="text-[11px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wide flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
               තනතුරු අනුව ඉල්ලුම්පත් (Designation-wise)
             </span>
             <span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full font-black" id="statDesignationBreakdownCount">0 Desig</span>
           </div>
           
-          <div id="statDesignationBreakdownList" class="divide-y divide-slate-100 max-h-40 overflow-y-auto text-xs font-bold pr-1">
-            <!-- Dynamically populated designation wise breakdown -->
+          <div id="statDesignationBreakdownList" class="divide-y divide-slate-100 dark:divide-slate-700 max-h-60 overflow-y-auto text-xs font-bold pr-1 space-y-1">
+            <!-- Dynamically populated grouped designation wise breakdown -->
           </div>
         </div>
 
@@ -2425,9 +2440,36 @@
       // 1. Total applications entered
       document.getElementById('statTotalEmployees').textContent = totalEmp;
       
-      // 3. Applications with board decision given & pending list
+      // 3. Applications with board decision given, Over/Under 5 Years counts & pending list
       const decidedCount = allTransfers.filter(r => r.transferBoardDecision && r.transferBoardDecision.trim() !== '').length;
       document.getElementById('statDecidedTransfers').textContent = decidedCount;
+
+      const getSerialTenureCategory = (rawIndexNo) => {
+        if (typeof getIndexSignStyles === 'function') {
+          const s = getIndexSignStyles(rawIndexNo);
+          if (s.isPositive) return 'over5';
+          if (s.isNegative) return 'under5';
+        }
+        const m = String(rawIndexNo ?? '').trim().match(/^([+-]?\s*\d+(?:\.\d+)?)/);
+        if (m) {
+          const n = parseFloat(m[1].replace(/\s+/g, ''));
+          if (n > 0) return 'over5';
+          if (n < 0) return 'under5';
+        }
+        return null;
+      };
+
+      let over5Total = 0;
+      let under5Total = 0;
+      allTransfers.forEach(r => {
+        const cat = getSerialTenureCategory(r.indexNo);
+        if (cat === 'over5') over5Total++;
+        else if (cat === 'under5') under5Total++;
+      });
+      const over5El = document.getElementById('statOver5Years');
+      const under5El = document.getElementById('statUnder5Years');
+      if (over5El) over5El.textContent = over5Total;
+      if (under5El) under5El.textContent = under5Total;
 
       const pendingTransfers = allTransfers.filter(r => !r.transferBoardDecision || r.transferBoardDecision.trim() === '');
       const pendingBadge = document.getElementById('statPendingBoardDecisionCount');
@@ -2443,7 +2485,8 @@
           pendingTransfers.forEach(emp => {
             const signStyles = typeof getIndexSignStyles === 'function'
               ? getIndexSignStyles(emp.indexNo)
-              : { isNegative: false, badgeClass: 'index-neutral-badge', cardClass: 'bg-white border-slate-200' };
+              : { isPositive: false, isNegative: false, badgeClass: 'index-neutral-badge', cardClass: 'bg-white border-slate-200' };
+            const tenureCat = getSerialTenureCategory(emp.indexNo);
             const esc = (v) => String(v ?? '')
               .replace(/&/g, '&amp;')
               .replace(/</g, '&lt;')
@@ -2453,6 +2496,11 @@
             const empName = (emp.name || '').trim() || 'නම සඳහන් කර නැත';
             const empDesig = (emp.designation || '').trim() || 'තනතුර නොදන්වා ඇත';
             const empWp = (emp.currentWorkPlace || '').trim() || 'සේවා ස්ථානය නොදන්වා ඇත';
+            const tenureBadge = tenureCat === 'over5'
+              ? '<span class="text-[9px] font-black text-green-700 dark:text-green-300 bg-green-100/90 dark:bg-green-950/60 border border-green-300/80 dark:border-green-700 px-1.5 py-0.2 rounded">Over 5 Years</span>'
+              : (tenureCat === 'under5'
+                ? '<span class="text-[9px] font-black text-red-700 dark:text-red-300 bg-red-100/90 dark:bg-red-950/60 border border-red-300/80 dark:border-red-700 px-1.5 py-0.2 rounded">Under 5 Years</span>'
+                : '');
 
             const safeIdx = esc(idxDisplay);
             const safeName = esc(empName);
@@ -2461,7 +2509,7 @@
 
             const item = document.createElement('div');
             item.className = `p-2 rounded-lg border cursor-pointer transition flex items-start justify-between gap-2 ${
-              signStyles.isNegative
+              (signStyles.isNegative || tenureCat === 'under5')
                 ? 'negative-index-box'
                 : 'bg-white/90 dark:bg-slate-900/70 border-slate-200/80 dark:border-slate-700 hover:bg-amber-100/60 dark:hover:bg-slate-800'
             }`;
@@ -2477,7 +2525,10 @@
                 <div class="text-[10px] text-indigo-700 dark:text-indigo-300 font-bold truncate" title="${safeDesig}">${safeDesig}</div>
                 <div class="text-[10px] text-slate-600 dark:text-slate-300 font-semibold truncate" title="${safeWp}">${safeWp}</div>
               </div>
-              <span class="font-mono font-black px-1.5 py-0.5 rounded border text-[10px] shrink-0 ${signStyles.badgeClass}">#${safeIdx}</span>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span class="font-mono font-black px-1.5 py-0.5 rounded border text-[10px] ${signStyles.badgeClass}">#${safeIdx}</span>
+                ${tenureBadge}
+              </div>
             `;
             pendingListEl.appendChild(item);
           });
@@ -2486,14 +2537,85 @@
 
       document.getElementById('instituteCountBadge').textContent = `${totalWork} Places`;
 
-      // 2. Number of applications entered designation wise
-      const desigCounts = {};
+      // 2. Number of applications entered designation wise (Grouped by initial designation name with separate Over/Under 5 Years & sub-position totals)
+      const desigGroups = new Map();
       allTransfers.forEach(r => {
-        const d = (r.designation || 'නොදන්වා ඇත (Unspecified)').trim();
-        desigCounts[d] = (desigCounts[d] || 0) + 1;
+        const rawDesig = (r.designation || '').trim();
+        let groupKey = '__unspecified__';
+        let displayLabel = 'නොදන්වා ඇත (Unspecified)';
+        if (rawDesig) {
+          const displayPrefix = getDesignationDisplayPrefix(rawDesig) || rawDesig;
+          const normKey = normalizeSinhalaVowelsForPrefix(displayPrefix.toLowerCase());
+          groupKey = normKey || rawDesig.toLowerCase();
+          displayLabel = displayPrefix;
+        }
+        if (!desigGroups.has(groupKey)) {
+          desigGroups.set(groupKey, {
+            key: groupKey,
+            label: displayLabel,
+            count: 0,
+            over5: 0,
+            under5: 0,
+            variantMap: new Map()
+          });
+        }
+        const g = desigGroups.get(groupKey);
+        g.count++;
+        if (rawDesig && displayLabel.length < g.label.length) {
+          g.label = displayLabel;
+        }
+
+        const variantName = rawDesig || 'නොදන්වා ඇත (Unspecified)';
+        const variantKey = variantName.toLowerCase();
+        if (!g.variantMap.has(variantKey)) {
+          g.variantMap.set(variantKey, { name: variantName, count: 0, over5: 0, under5: 0 });
+        }
+        const vEntry = g.variantMap.get(variantKey);
+        vEntry.count++;
+
+        const cat = getSerialTenureCategory(r.indexNo);
+        if (cat === 'over5') {
+          g.over5++;
+          vEntry.over5++;
+        } else if (cat === 'under5') {
+          g.under5++;
+          vEntry.under5++;
+        }
       });
 
-      const sortedDesigs = Object.entries(desigCounts).sort((a, b) => b[1] - a[1]);
+      // Merge groups where one position's cleaned initial name is an exact word prefix of another (e.g. "Development Officer" & "Development Officer Field")
+      const allGroupKeys = Array.from(desigGroups.keys())
+        .filter(k => k !== '__unspecified__')
+        .sort((a, b) => a.length - b.length);
+      allGroupKeys.forEach(longerKey => {
+        if (!desigGroups.has(longerKey)) return;
+        const parentKey = allGroupKeys.find(
+          shorterKey => shorterKey !== longerKey && desigGroups.has(shorterKey) && longerKey.startsWith(shorterKey + ' ')
+        );
+        if (parentKey) {
+          const parent = desigGroups.get(parentKey);
+          const child = desigGroups.get(longerKey);
+          parent.count += child.count;
+          parent.over5 += child.over5;
+          parent.under5 += child.under5;
+          child.variantMap.forEach((vObj, vKey) => {
+            if (!parent.variantMap.has(vKey)) {
+              parent.variantMap.set(vKey, { ...vObj });
+            } else {
+              const existing = parent.variantMap.get(vKey);
+              existing.count += vObj.count;
+              existing.over5 += vObj.over5;
+              existing.under5 += vObj.under5;
+            }
+          });
+          desigGroups.delete(longerKey);
+        }
+      });
+
+      const sortedDesigs = Array.from(desigGroups.values()).sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.label.localeCompare(b.label);
+      });
       const breakdownList = document.getElementById('statDesignationBreakdownList');
       const badge = document.getElementById('statDesignationBreakdownCount');
 
@@ -2503,12 +2625,44 @@
       if (sortedDesigs.length === 0) {
         breakdownList.innerHTML = '<div class="py-2.5 text-center text-slate-400 italic text-[11px]">තවමත් ඉල්ලුම්පත් ඇතුළත් කර නැත.</div>';
       } else {
-        sortedDesigs.forEach(([desig, count]) => {
+        const esc = (v) => String(v ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+        sortedDesigs.forEach(group => {
+          const variants = Array.from(group.variantMap.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+          const variantTitle = variants.length > 1
+            ? `${group.label} (${variants.map(v => `${v.name}: ${v.count}`).join(', ')})`
+            : group.label;
+          const subVariantsHtml = variants.length > 1
+            ? `<div class="pt-1 mt-1 border-t border-slate-200/70 dark:border-slate-700/70 space-y-0.5 pl-2">
+                ${variants.map(v => `
+                  <div class="flex items-center justify-between gap-1.5 text-[10px] text-slate-600 dark:text-slate-300 font-semibold">
+                    <span class="truncate" title="${esc(v.name)}">↳ ${esc(v.name)}</span>
+                    <span class="shrink-0 flex items-center gap-1 font-bold">
+                      <span class="text-green-700 dark:text-green-300" title="Over 5 Years">+5y: ${v.over5}</span>
+                      <span class="text-slate-400">/</span>
+                      <span class="text-red-700 dark:text-red-300" title="Under 5 Years">-5y: ${v.under5}</span>
+                      <span class="bg-slate-200/80 dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-1.5 py-0.2 rounded font-black">${v.count}</span>
+                    </span>
+                  </div>
+                `).join('')}
+              </div>`
+            : '';
+
           const row = document.createElement('div');
-          row.className = 'py-1.5 flex items-center justify-between text-[11px] hover:bg-white rounded px-1 transition';
+          row.className = 'p-2 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/80 hover:bg-white dark:hover:bg-slate-800/80 transition space-y-1';
           row.innerHTML = `
-            <span class="text-slate-700 truncate max-w-[210px]" title="${desig}">${desig}</span>
-            <span class="bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded-full text-[10px] font-black shrink-0">${count}</span>
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-800 dark:text-slate-100 truncate font-black" title="${esc(variantTitle)}">${esc(group.label)}</span>
+              <span class="bg-indigo-100 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-700 text-indigo-800 dark:text-indigo-200 px-2 py-0.5 rounded-full text-[10px] font-black shrink-0">Total: ${group.count}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[9px] font-black">
+              <span class="bg-green-100 dark:bg-green-950/60 text-green-800 dark:text-green-200 border border-green-300 dark:border-green-700 px-1.5 py-0.5 rounded">Over 5 Years: ${group.over5}</span>
+              <span class="bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700 px-1.5 py-0.5 rounded">Under 5 Years: ${group.under5}</span>
+            </div>
+            ${subVariantsHtml}
           `;
           breakdownList.appendChild(row);
         });
@@ -2533,13 +2687,17 @@
       vacDesigEl.value = formVal;
     }
 
-    function getDesignationPrefixBase(desig) {
+    function getDesignationDisplayPrefix(desig) {
       if (!desig) return '';
       let cleaned = String(desig).replace(/\(.*?\)/g, ' ');
       cleaned = cleaned.replace(/[-–—/]+/g, ' ');
-      cleaned = cleaned.replace(/\b(grade|class|gr|cls|i{1,3}|iv|v|vi{0,3}|\d+)\b/gi, ' ');
       cleaned = cleaned.replace(/(විශේෂ\s*ශ්‍රේණිය|විශේෂ|ශ්‍රේණිය|පන්තිය|අධි\s*ශ්‍රේණිය)/gi, ' ');
-      return cleaned.replace(/[.\s,;:|]+$/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+      cleaned = cleaned.replace(/\b(grade|class|gr|cls|i{1,3}|iv|v|vi{0,3}|\d+)\b/gi, ' ');
+      return cleaned.replace(/[.\s,;:|]+$/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function getDesignationPrefixBase(desig) {
+      return getDesignationDisplayPrefix(desig).toLowerCase();
     }
 
     function normalizeSinhalaVowelsForPrefix(str) {
@@ -2596,6 +2754,7 @@
       }
 
       const wpVacancyMap = new Map();
+      const matchedVacIds = new Set();
       const ensureWpEntry = (name) => {
         const clean = (name || '').trim();
         if (!clean) return null;
@@ -2605,6 +2764,8 @@
             workplaceName: clean,
             goingOut: 0,
             boardAssigned: 0,
+            unlinkedBoardAssigned: 0,
+            snapshotAssigned: 0,
             manualVacancies: 0,
             manualId: null,
             manualDesignation: '',
@@ -2621,8 +2782,10 @@
         }
         const entry = ensureWpEntry(v.workplaceName);
         if (entry) {
+          matchedVacIds.add(v.id);
           const val = Math.max(0, parseInt(v.vacancies, 10) || 0);
           entry.manualVacancies += val;
+          entry.snapshotAssigned = Math.max(entry.snapshotAssigned, parseInt(v.snapshotAssigned, 10) || 0);
           if (vDesig) entry.designationsSet.add(vDesig);
           if (vDesig.toLowerCase() === targetLowerDesig) {
             entry.manualId = v.id;
@@ -2647,13 +2810,17 @@
         const inEntry = ensureWpEntry(r.transferBoardDecision);
         if (inEntry) {
           inEntry.boardAssigned++;
+          if (!r.cadreVacancyIdApplied || !matchedVacIds.has(r.cadreVacancyIdApplied)) {
+            inEntry.unlinkedBoardAssigned++;
+          }
           if (rDesig) inEntry.designationsSet.add(rDesig);
         }
       });
 
       cachedVacancyWorkplaces = [];
       wpVacancyMap.forEach(entry => {
-        const totalVacancies = entry.manualVacancies + entry.goingOut - entry.boardAssigned;
+        const unaccountedAssigned = Math.max(0, entry.unlinkedBoardAssigned - entry.snapshotAssigned);
+        const totalVacancies = entry.manualVacancies + entry.goingOut - unaccountedAssigned;
         if (totalVacancies > 0) {
           cachedVacancyWorkplaces.push({
             ...entry,
@@ -2837,6 +3004,12 @@
       }
 
       const targetLowerDesig = selectedDesig.toLowerCase();
+      const allTransfers = await db.EmployeeTransfers.toArray();
+      const snapshotAssigned = allTransfers.filter(r =>
+        (r.transferBoardDecision || '').trim().toLowerCase() === lower &&
+        designationStartsMatch(selectedDesig, r.designation) &&
+        !r.cadreVacancyIdApplied
+      ).length;
 
       const allManual = await db.WorkplaceVacancies.toArray();
       const existingVac = allManual.find(v => {
@@ -2849,14 +3022,16 @@
         await db.WorkplaceVacancies.update(existingVac.id, {
           workplaceName: canonicalName,
           designation: selectedDesig,
-          vacancies: count
+          vacancies: count,
+          snapshotAssigned
         });
         showStatus(`Updated vacancies for "${canonicalName}" (${selectedDesig}): ${count}`, 'emerald');
       } else {
         await db.WorkplaceVacancies.add({
           workplaceName: canonicalName,
           designation: selectedDesig,
-          vacancies: count
+          vacancies: count,
+          snapshotAssigned
         });
         showStatus(`Added "${canonicalName}" (${selectedDesig}) with ${count} vacanc${count === 1 ? 'y' : 'ies'} in cadre`, 'emerald');
       }
@@ -4508,9 +4683,32 @@ window.loadIncomingEmployeeById = async function(id) {
       await refreshAllCaches();
     }
 
+    async function findMatchingActiveCadreVacancy(boardWp, employeeDesig) {
+      const wpLower = (boardWp || '').trim().toLowerCase();
+      if (!wpLower) return null;
+      const allVac = await db.WorkplaceVacancies.toArray();
+      const candidates = allVac.filter(v =>
+        (v.workplaceName || '').trim().toLowerCase() === wpLower &&
+        (parseInt(v.vacancies, 10) || 0) > 0 &&
+        (!employeeDesig || designationStartsMatch(employeeDesig, v.designation))
+      );
+      if (candidates.length === 0) return null;
+      const empDesigLower = (employeeDesig || '').trim().toLowerCase();
+      const exact = candidates.find(v => (v.designation || '').trim().toLowerCase() === empDesigLower);
+      return exact || candidates[0];
+    }
+
     async function saveRecord() {
       const data = getFormData();
       if (!validateRecord(data)) return;
+
+      const prevRec = selectedRecordId ? await db.EmployeeTransfers.get(selectedRecordId) : null;
+      const prevDecision = prevRec ? (prevRec.transferBoardDecision || '').trim() : '';
+      const prevDesig = prevRec ? (prevRec.designation || '').trim() : '';
+      const prevAppliedVacId = prevRec ? (prevRec.cadreVacancyIdApplied || null) : null;
+
+      const newDecision = (data.transferBoardDecision || '').trim();
+      const newDesig = (data.designation || '').trim();
 
       await ensureWorkplacesExist([
         data.currentWorkPlace,
@@ -4518,6 +4716,41 @@ window.loadIncomingEmployeeById = async function(id) {
         data.reqWorkPlace1, data.reqWorkPlace2, data.reqWorkPlace3,
         data.transferBoardDecision
       ]);
+
+      // Adjust entered cadre vacancies when a green-highlighted workplace is saved as a transfer decision
+      let appliedVacId = prevAppliedVacId;
+      let reducedNoticeWp = '';
+      const decisionChanged = prevDecision.toLowerCase() !== newDecision.toLowerCase();
+      const desigChangedForApplied = prevAppliedVacId && prevDesig.toLowerCase() !== newDesig.toLowerCase();
+
+      let needsReapply = decisionChanged;
+      if (desigChangedForApplied && !decisionChanged) {
+        const prevVacRow = await db.WorkplaceVacancies.get(prevAppliedVacId);
+        if (!prevVacRow || (newDesig && !designationStartsMatch(newDesig, prevVacRow.designation))) {
+          needsReapply = true;
+        }
+      }
+
+      if (needsReapply) {
+        if (prevAppliedVacId) {
+          const prevVacRow = await db.WorkplaceVacancies.get(prevAppliedVacId);
+          if (prevVacRow) {
+            const restoredCount = (parseInt(prevVacRow.vacancies, 10) || 0) + 1;
+            await db.WorkplaceVacancies.update(prevVacRow.id, { vacancies: restoredCount });
+          }
+          appliedVacId = null;
+        }
+        if (newDecision) {
+          const matchedVac = await findMatchingActiveCadreVacancy(newDecision, newDesig);
+          if (matchedVac) {
+            const nextCount = Math.max(0, (parseInt(matchedVac.vacancies, 10) || 0) - 1);
+            await db.WorkplaceVacancies.update(matchedVac.id, { vacancies: nextCount });
+            appliedVacId = matchedVac.id;
+            reducedNoticeWp = matchedVac.workplaceName;
+          }
+        }
+      }
+      data.cadreVacancyIdApplied = appliedVacId;
 
       // Keep reference of last entered / saved employee
       lastEnteredEmployee = {
@@ -4529,17 +4762,27 @@ window.loadIncomingEmployeeById = async function(id) {
 
       if (selectedRecordId) {
         await db.EmployeeTransfers.update(selectedRecordId, data);
-        showStatus('✓ Record successfully updated & auto-saved!', 'emerald');
+        showStatus(
+          reducedNoticeWp
+            ? `✓ Updated & reduced 1 vacancy at "${reducedNoticeWp}"!`
+            : '✓ Record successfully updated & auto-saved!',
+          'emerald'
+        );
       } else {
         const newId = await db.EmployeeTransfers.add(data);
         selectedRecordId = newId;
         document.getElementById('currentRecordId').textContent = newId;
         document.getElementById('btnEditRecord').disabled = false;
         document.getElementById('btnDeleteRecord').disabled = false;
-        showStatus('✓ Record created & auto-saved!', 'emerald');
+        showStatus(
+          reducedNoticeWp
+            ? `✓ Saved & reduced 1 vacancy at "${reducedNoticeWp}"!`
+            : '✓ Record created & auto-saved!',
+          'emerald'
+        );
       }
 
-      updateDashboardCounts();
+      await updateDashboardCounts();
       updateIncomingRequestsList(data.currentWorkPlace);
       updateOutgoingCurrentWpRequestsList(data.currentWorkPlace);
       updateRequestedWorkplacesOutgoingStats();
@@ -4559,9 +4802,17 @@ window.loadIncomingEmployeeById = async function(id) {
       const rec = await db.EmployeeTransfers.get(selectedRecordId);
       const conf = confirm(`ඔබට නිලධාරී "${rec ? rec.name : selectedRecordId}" ගේ තොරතුරු මකා දැමීමට අවශ්‍ය බව සහතිකද?`);
       if (conf) {
+        if (rec && rec.cadreVacancyIdApplied) {
+          const appliedVac = await db.WorkplaceVacancies.get(rec.cadreVacancyIdApplied);
+          if (appliedVac) {
+            await db.WorkplaceVacancies.update(appliedVac.id, {
+              vacancies: (parseInt(appliedVac.vacancies, 10) || 0) + 1
+            });
+          }
+        }
         await db.EmployeeTransfers.delete(selectedRecordId);
-        resetForm();
-        updateDashboardCounts();
+        await resetForm();
+        await updateDashboardCounts();
         showStatus('Record deleted successfully', 'rose');
       }
     }
