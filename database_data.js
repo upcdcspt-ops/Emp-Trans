@@ -1,5 +1,5 @@
 window.INITIAL_DATABASE_DATA = {
-  "exportedAt": "2026-12-11T03:54:58.680Z",
+  "exportedAt": "2026-12-16T04:11:08.313Z",
   "version": "2027.1",
   "EmployeeTransfers": [
     {
@@ -110,7 +110,8 @@ window.INITIAL_DATABASE_DATA = {
       "reqWorkPlace3": "ඌව පළාත් සෞඛ්‍ය සේවා දෙපාර්තමේන්තුව",
       "otherDetail": "අභ්‍යන්තර විගණන දෙපාර්තමේන්තුවේ වසර 7කි.",
       "transferBoardDecision": "",
-      "id": 5
+      "id": 5,
+      "cadreVacancyIdApplied": null
     },
     {
       "indexNo": "01",
@@ -197,7 +198,7 @@ window.INITIAL_DATABASE_DATA = {
       "reqWorkPlace2": "මහ නගර සභාව - බදුල්ල",
       "reqWorkPlace3": "ඌව පළාත් මාර්ග අමාත්‍යාංශය",
       "otherDetail": "",
-      "transferBoardDecision": "",
+      "transferBoardDecision": "මහ නගර සභාව - බදුල්ල",
       "id": 9
     },
     {
@@ -2090,5 +2091,6 @@ window.INITIAL_DATABASE_DATA = {
       "status": "අවිවාහක",
       "id": 2
     }
-  ]
+  ],
+  "WorkplaceVacancies": []
 };
